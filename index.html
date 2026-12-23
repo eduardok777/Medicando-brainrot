@@ -125,6 +125,13 @@ button{position:fixed;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;back
 .carta.m5{background:radial-gradient(circle at 50% 38%,#b97a1c,#2e1b05 75%)}
 #loja .abas .m6{background:linear-gradient(90deg,#ff8fa3,#ffd98a)}
 .carta.m6{background:linear-gradient(135deg,#c02848,#b97a1c)}
+#correr{display:none!important}
+#inv{top:auto;left:150px;right:120px;bottom:calc(8px + env(safe-area-inset-bottom,0px));justify-content:safe center;padding:4px}
+@media(orientation:portrait){#inv{left:8px;right:8px;bottom:calc(142px + env(safe-area-inset-bottom,0px))}#comprar{bottom:calc(232px + env(safe-area-inset-bottom,0px))!important}}
+#inv button{position:relative;width:66px;height:70px;padding:2px;font-size:10px;line-height:1.1;background:#10151add;border-radius:12px;overflow:hidden}
+#inv img{display:block;width:40px;height:40px;margin:0 auto}
+#inv b{position:absolute;top:2px;right:5px;font-size:14px;color:#8dff3a}
+#loja .grade i img{width:52px;height:52px;vertical-align:middle}
 </style></head><body><div id="loja"></div>
 <div id="din" class="t"></div><div id="msg" class="t"></div>
 <div id="evento"></div><button id="som">🔊</button><button id="visual">🎨</button><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
@@ -351,8 +358,8 @@ const rotulos=Array.from({length:21},(_,k)=>{const v=vaga2(bases[0],k),s=texto('
 const ancora=new THREE.Vector3();
 let alvoCompra=null,capsula=null,sel=null,acao=null,invAntes='';
 $('pegar').onclick=()=>{if(acao)acao()};
-$('inv').onclick=e=>{const b=e.target.closest('[data-i]');if(b)sel=+b.dataset.i};
-$('aplicar').onclick=()=>{const m=capsula;if(!m||!tem[sel])return;const x=MEDS[sel][2];if(x<=(m.userData.med||1))return diz('Esse brinholt já tem um remédio igual ou mais forte');tem[sel]--;m.userData.med=x;som('medicar');const cruz=new THREE.Group();box(.5,.16,.16,VD,0,0,0,cruz);box(.16,.5,.16,VD,0,0,0,cruz);cruz.position.y=TIPOS[m.userData.k][4]+1.8;m.add(cruz);diz('Medicado! Rende '+num(x)+'x. Agora leve de volta')};
+$('inv').onclick=e=>{if(e.target.closest('[data-mola]')){equipa();return}const b=e.target.closest('[data-i]');if(b)sel=+b.dataset.i};
+$('aplicar').onclick=()=>{const m=capsula;if(!m||!tem[sel])return;const x=MEDS[sel][2];if(x<=(m.userData.med||1))return diz('Esse brinholt já tem um remédio igual ou mais forte');tem[sel]--;m.userData.med=x;som('medicar');selo(m);animaRemedio(m,sel);diz('Medicado! Rende '+num(x)+'x. Agora leve de volta')};
 function naMao(m){m.position.set(0,2.2,0);m.rotation.y=0;m.visible=true;m.userData.t.visible=true;eu.add(m);carga={m,de:bases[0]}}
 $('comprar').onclick=()=>{const m=alvoCompra;if(!m||!esteira.includes(m))return;const p=(Math.round(TIPOS[m.userData.k][2]))*MUT[m.userData.mt||0][1];
 if(vaga(bases[0])<0)return diz('Laboratório cheio. Renasça para ter mais slots');if(grana<p)return diz('Falta dinheiro: $'+p.toLocaleString('pt-BR'));
@@ -422,7 +429,7 @@ const K={};addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagNam
 function bate(){if(golpe>0)return;golpe=.6;som('taco');const taco=box(.2,.2,2,0xd9a866,.6,1.1,1,eu);setTimeout(()=>eu.remove(taco),200);
 for(const o of bots)if(o.g.position.distanceTo(eu.position)<3){o.tonto=3;if(o.carga&&o.carga.de===bases[0])diz('Recuperou sua gosma!');larga(o);o.alvo=null}}
 $('taco').onpointerdown=bate;
-let alt=0,vp=0,correndo=false;$('correr').onpointerdown=e=>{correndo=!correndo;e.currentTarget.classList.toggle('on',correndo)};const pula=()=>{if(alt<=0)vp=7};$('pular').onpointerdown=pula;
+let alt=0,vp=0,correndo=false;$('correr').onpointerdown=e=>{correndo=!correndo;e.currentTarget.classList.toggle('on',correndo)};const pula=()=>{if(alt<=0)vp=usaMola?13:7};$('pular').onpointerdown=pula;
 let yaw=Math.PI,pitch=.43,arr=null,perto=null;
 const cv=R.domElement;let zoom=8.8,abertura=0;const dedos=new Map();
 const daZoom=v=>{zoom=Math.max(1,Math.min(15,v));if(zoom<1.8)zoom=v<zoom?1:Math.max(zoom,1)};
@@ -447,7 +454,7 @@ protos[mt]=g}return protos[mt].clone()}
 function trocaMutacao(m,e){const n=gosma(m.userData.k,e),k=m.userData.k;n.position.copy(m.position);n.rotation.copy(m.rotation);n.userData.rol=m.userData.rol;caindo.forEach(q=>{if(q.alvo===m)q.alvo=n});desc.add(k);
 const b=esteira.indexOf(m);if(b>=0){const tag=texto(TIPOS[k][2]?'$'+TIPOS[k][2]*MUT[e][1]:'GRÁTIS',MUT[e][2]);tag.position.y=TIPOS[k][4]+(e>=4?2.45:1.95);tag.scale.set(2.6,.65,1);n.add(tag);n.userData.preco=tag;S.remove(m);S.add(n);esteira[b]=n;return}
 const meu=bases[0],v=meu.slots.indexOf(m);if(v<0)return;n.userData.saldo=m.userData.saldo||0;n.userData.andando=false;
-if(m.userData.med>1){n.userData.med=m.userData.med;const c=new THREE.Group();box(.5,.16,.16,VD,0,0,0,c);box(.16,.5,.16,VD,0,0,0,c);c.position.y=TIPOS[k][4]+1.8;n.add(c)}
+if(m.userData.med>1){n.userData.med=m.userData.med;selo(n)}
 S.remove(m);S.add(n);meu.slots[v]=n;desc.add(k+':'+e);diz(TIPOS[k][0]+' pegou a mutação '+MUT[e][0]+'!')}
 const combina=(c,e)=>c===e||c===6?null:(c===4&&e===5)||(c===5&&e===4)?6:MUT[e][1]>MUT[c][1]?e:null;
 const CHANCE=.3;
@@ -459,6 +466,33 @@ for(const i of on){const e=MUTEV[i],ch=i+':'+ativos[i],m=todos.find(m=>!(m.userD
 for(let i=caindo.length-1;i>=0;i--){const q=caindo[i],a=q.alvo;q.f.position.y-=9*dt;q.f.rotation.y+=4*dt;
 if(a){q.f.position.x=a.position.x;q.f.position.z=a.position.z}
 if(q.f.position.y<=(a?a.position.y+TIPOS[a.userData.k][4]:q.chao)){S.remove(q.f);caindo.splice(i,1);if(a){const n=combina(a.userData.mt||0,q.e);if(n!==null)trocaMutacao(a,n)}}}}
+
+// ícones dos remédios e equipamentos
+const icones={};
+function icone(i){if(icones[i])return icones[i];const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.lineJoin=g.lineCap='round';g.lineWidth=7;g.strokeStyle='#172033';
+const f=(cor,fn)=>{g.beginPath();fn();g.fillStyle=cor;g.fill();g.stroke()},circ=(cor,x,y,r)=>f(cor,()=>g.arc(x,y,r,0,7)),ret=(cor,x,y,w,h)=>f(cor,()=>g.rect(x,y,w,h));
+if(i==='mola'){for(const[cor,w]of[['#172033',20],['#ff4d4d',10]]){g.strokeStyle=cor;g.lineWidth=w;for(let y=24;y<110;y+=17){g.beginPath();g.ellipse(64,y,36,13,-.2,0,7);g.stroke()}}}
+else if(i===0){circ('#3ee04a',64,64,44);g.beginPath();g.moveTo(34,94);g.lineTo(94,34);g.stroke()}
+else if(i===1){ret('#eee',46,10,36,22);ret('#ff9b1f',32,32,64,86);ret('#fff',32,58,64,32)}
+else if(i===2){g.translate(64,64);g.rotate(.75);f('#4aa8ff',()=>{g.arc(0,-28,25,Math.PI,0);g.lineTo(25,0);g.lineTo(-25,0);g.closePath()});f('#fff',()=>{g.arc(0,28,25,0,Math.PI);g.lineTo(-25,0);g.lineTo(25,0);g.closePath()})}
+else if(i===3){ret('#c9a0ff',50,12,28,40);circ('#8b4dff',64,80,38);circ('#e0ccff',50,68,8)}
+else if(i===4){for(let k=0;k<8;k++){const a=k*.785;g.beginPath();g.moveTo(64+44*Math.cos(a),64+44*Math.sin(a));g.lineTo(64+56*Math.cos(a),64+56*Math.sin(a));g.stroke()}circ('#ffc21f',64,64,36);circ('#fff3b0',52,52,9)}
+else if(i===5){ret('#ff5fa8',50,10,28,26);g.setLineDash([12,9]);f('#ffffff55',()=>{g.moveTo(64,36);g.bezierCurveTo(130,110,90,120,64,120);g.bezierCurveTo(38,120,-2,110,64,36)});g.setLineDash([])}
+else{f(i===6?'#ff4d4d':'#2fd1c0',()=>{for(let k=0;k<10;k++){const a=k*.628-1.57,r=k%2?26:58;g.lineTo(64+r*Math.cos(a),66+r*Math.sin(a))}g.closePath()});ret('#fff',56,52,16,32);ret('#fff',48,60,32,16)}
+return icones[i]=c.toDataURL()}
+const idMed=x=>MEDS.findIndex(m=>m[2]===x);
+function figura(i,tam){const c=document.createElement('canvas');c.width=c.height=128;const tx=new THREE.CanvasTexture(c),img=new Image();img.onload=()=>{c.getContext('2d').drawImage(img,0,0);tx.needsUpdate=true};img.src=icone(i);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false}));sp.scale.set(tam,tam,1);return sp}
+function selo(m,x=m.userData.med){const i=idMed(x);if(i<0)return;const v=m.getObjectByName('selo');if(v)m.remove(v);const sp=figura(i,.85);sp.name='selo';sp.position.y=TIPOS[m.userData.k][4]+(m.userData.mt>=4?2.4:1.95);m.add(sp)}
+function animaRemedio(m,i){const alt=TIPOS[m.userData.k][4],p=m.getWorldPosition(new THREE.Vector3()),rem=figura(i,1.3),gotas=[];S.add(rem);const t0=performance.now();
+(function passo_(){const t=(performance.now()-t0)/1000;
+if(t<.9){const q=t/.9;rem.position.set(p.x+(1-q)*2.5,p.y+alt+3-q*2.2,p.z);rem.material.rotation=q*2.4}
+else{if(!gotas.length){S.remove(rem);som('medicar');for(let n=0;n<14;n++){const b=bola3(.12,[0x8dff3a,0xffffff,0xff5fa8][n%3],p.x,p.y+alt,p.z,S);b.userData.v=[Math.cos(n*.45)*3,3+n%3,Math.sin(n*.45)*3];gotas.push(b)}}
+const q=t-.9;gotas.forEach(b=>{const[x,y,z]=b.userData.v;b.position.set(p.x+x*q,p.y+alt+y*q-5*q*q,p.z+z*q)});const e=1+Math.sin(q*14)*.25*Math.max(0,1-q);m.scale.set(1/e,e,1/e)}
+if(t<1.9)requestAnimationFrame(passo_);else{gotas.forEach(b=>S.remove(b));m.scale.set(1,1,1)}})()}
+// mola
+const PMOLA=2500;let mola=false,usaMola=false,pe=null;try{mola=localStorage.getItem('medicando-mola')==='1'}catch(e){}
+function equipa(){usaMola=!usaMola;if(pe){eu.remove(pe);pe=null}if(usaMola){pe=figura('mola',.9);pe.position.set(.8,1,0);eu.add(pe)}diz(usaMola?'Mola equipada!':'Mola guardada')}
+$('loja').addEventListener('click',e=>{if(!e.target.closest('[data-e]'))return;if(!mola){if(grana<PMOLA)return diz('Dinheiro insuficiente');grana-=PMOLA;mola=true;try{localStorage.setItem('medicando-mola','1')}catch(e){}som('comprar')}equipa();abre()});
 const fila=[];
 // estoque da farmácia
 const REPOE=300000,ciclo=()=>Math.floor(agoraSrv()/REPOE);
@@ -500,14 +534,14 @@ box(1.2,1.2,.2,0xffffff,0,5.1,0,g);box(.8,.26,.26,0x1fb85a,0,5.1,0,g);box(.26,.8
 function abre(){const p=$('loja');p.classList.toggle('vis',menu==='v');p.classList.toggle('adm',menu==='a');p.classList.toggle('farm',!menu&&perto===LI);p.classList.toggle('vend',!menu&&perto===LV);if(menu){p.style.display='block';const s=p.scrollTop;p.innerHTML=telaMenu();p.scrollTop=s;return}const aberta=perto&&perto!==MED;p.style.display=aberta?'block':'none';if(!aberta)return;let h='<button class="x" data-a="x">Fechar</button>';
 if(perto===LV){h+='<h2>💰 Venda seus brainrots</h2>';let n=0;bases[0].slots.forEach((m,i)=>{if(m&&!m.userData.andando){n++;const k=m.userData.k;h+=`<button data-a="v${i}" style="--c:#${TIPOS[k][1].toString(16).padStart(6,'0')}"><img class="foto" alt="" src="${foto(k,m.userData.mt||0)}">${TIPOS[k][0]}<small>Vaga ${i+1}${m.userData.med?' • 💊 '+num(m.userData.med)+'x':''}</small><em>Vender por $${Math.round(venda(k)*MUT[m.userData.mt||0][1]*(m.userData.med||1)).toLocaleString('pt-BR')}</em></button>`}});if(!n)h+='<p>Você ainda não tem brainrots para vender.</p>'}
 else if(perto===MED){h+='<h2>Máquina de medicar</h2><p>Compre remédios na Farmácia. Um mais forte substitui o anterior.</p>';let n=0;bases[0].slots.forEach((m,i)=>{if(m&&!m.userData.andando)MEDS.forEach(([nome,,x],j)=>{if(tem[j]&&x>(m.userData.med||1)){n++;h+=`<button data-a="m${i}_${j}">${TIPOS[m.userData.k][0]} (vaga ${i+1}): ${nome} ${num(x)}x (tem ${tem[j]})</button>`}})});if(!n)h+='<p>Nada para aplicar agora.</p>'}
-else{h+='<h2>💊 Farmácia</h2><p>Estoque repõe em '+Math.ceil((REPOE-agoraSrv()%REPOE)/60000)+' min</p><div class="grade">';const COR=['#b8c2cc','#b8c2cc','#4aa8ff','#b96bff','#ffc21f','#ff5fa8','#ff4d4d'];MEDS.forEach(([n,r,x,v],i)=>h+=`<button data-a="c${i}" style="--c:${COR[i]}"><i>💊</i>${n}<small>${r}</small><b>${num(x)}x</b><em>$${num(v)}</em><small>Você tem ${tem[i]}</small><small>${estoque(i)?'Estoque: '+estoque(i):'ESGOTADO'}</small></button>`);h+='</div>'}
+else{h+='<h2>💊 Farmácia</h2><p>Estoque repõe em '+Math.ceil((REPOE-agoraSrv()%REPOE)/60000)+' min</p><div class="grade">';const COR=['#b8c2cc','#b8c2cc','#4aa8ff','#b96bff','#ffc21f','#ff5fa8','#ff4d4d'];MEDS.forEach(([n,r,x,v],i)=>h+=`<button data-a="c${i}" style="--c:${COR[i]}"><i><img src="${icone(i)}" alt=""></i>${n}<small>${r}</small><b>${num(x)}x</b><em>$${num(v)}</em><small>Você tem ${tem[i]}</small><small>${estoque(i)?'Estoque: '+estoque(i):'ESGOTADO'}</small></button>`);h+=`</div><h2>🧰 Equipamentos</h2><div class="grade"><button data-e="mola" style="--c:#ff5f5f"><i><img src="${icone('mola')}" alt=""></i>Mola Turbo<small>Pula mais alto e corre mais</small><em>${mola?(usaMola?'Guardar':'Equipar'):'$'+num(PMOLA)}</em></button>`;h+='</div>'}
 const rolagem=p.scrollTop;p.innerHTML=h;p.scrollTop=rolagem}
 $('loja').onclick=e=>{const alvo=e.target.closest('[data-a]'),a=alvo&&alvo.dataset.a;if(!a)return;if(a==='x'){menu=null;$('loja').style.display='none';return}const i=+a.slice(1),meu=bases[0];
 if(a==='r')renascer();
 if(a[0]==='i')abaInd=i;
 if(a[0]==='z'){const[q,j]=a.slice(1).split('_').map(Number);look[q]=j;vestir();try{localStorage.setItem('medicando-visual',JSON.stringify(look))}catch(e){}}
 if(a[0]==='u')diz('Em breve!');
-if(a[0]==='m'){const[s,j]=a.slice(1).split('_').map(Number),m=meu.slots[s];if(m&&tem[j]>0&&MEDS[j][2]>(m.userData.med||1)){{som('medicar');tem[j]--;m.userData.med=MEDS[j][2];const cruz=new THREE.Group();box(.5,.16,.16,0x8dff3a,0,0,0,cruz);box(.16,.5,.16,0x8dff3a,0,0,0,cruz);cruz.position.y=TIPOS[m.userData.k][4]+1.8;m.add(cruz);if(tubo)S.remove(tubo);tubo=gosma(m.userData.k,m.userData.mt);tubo.remove(tubo.userData.t);tubo.position.set(-17,Y+.9,14);S.add(tubo);tTubo=6;diz('Medicada! Agora rende '+num(m.userData.med)+'x')}}}
+if(a[0]==='m'){const[s,j]=a.slice(1).split('_').map(Number),m=meu.slots[s];if(m&&tem[j]>0&&MEDS[j][2]>(m.userData.med||1)){{som('medicar');tem[j]--;m.userData.med=MEDS[j][2];selo(m);if(tubo)S.remove(tubo);tubo=gosma(m.userData.k,m.userData.mt);tubo.remove(tubo.userData.t);tubo.position.set(-17,Y+.9,14);S.add(tubo);selo(tubo,m.userData.med);animaRemedio(tubo,j);menu=null;perto=null;$('loja').style.display='none';tTubo=6;diz('Medicada! Agora rende '+num(m.userData.med)+'x')}}}
 if(a[0]==='v'){const m=meu.slots[i];if(m&&!m.userData.andando){grana+=Math.floor(m.userData.saldo||0)+Math.round(venda(m.userData.k)*MUT[m.userData.mt||0][1]*(m.userData.med||1));S.remove(m);meu.slots[i]=null;diz('Vendido!');som('vender')}}
 if(a[0]==='c'){if(estoque(i)<1)diz('Esgotado! Espere repor');else if(grana<MEDS[i][3])diz('Dinheiro insuficiente');else{grana-=MEDS[i][3];tem[i]++;baixaEstoque(i);som('comprar')}}
 abre()};
@@ -623,7 +657,7 @@ const t={...pend};MEDS.forEach((m,i)=>t[m[0]]=tem[i]);
 try{localStorage.setItem(CHAVE,JSON.stringify({v:2,grana,renasc,tem:t,desc:[...desc],g:l.map(m=>[m.userData.k,m.userData.med||1,m.userData.saldo||0,m.userData.mt||0])}))}catch(e){}}
 try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s){if(s.v!==2){const PRECO=[50,200,800,3000,12000,50000];s.grana=(+s.grana||0)+(s.g||[]).reduce((t,[k])=>t+(PRECO[k]||0),0);s.g=[];s.desc=[]}grana=+s.grana||0;renasc=+s.renasc||0;pend=s.tem||{};tem=MEDS.map(m=>pend[m[0]]||0);(s.desc||[]).forEach(k=>desc.add(k));
 const n=Math.min(8+renasc,21);bases[0].slots=Array(n).fill(null);for(let i=8;i<n;i++)novaVaga(i);
-for(const[k,med,saldo,mt]of s.g||[]){if(!TIPOS[k])continue;const m=gosma(k,MUT[mt]?mt:0);m.userData.saldo=saldo;if(med>1){m.userData.med=med;const c=new THREE.Group();box(.5,.16,.16,VD,0,0,0,c);box(.16,.5,.16,VD,0,0,0,c);c.position.y=TIPOS[k][4]+1.8;m.add(c)}guardar(bases[0],m)}
+for(const[k,med,saldo,mt]of s.g||[]){if(!TIPOS[k])continue;const m=gosma(k,MUT[mt]?mt:0);m.userData.saldo=saldo;if(med>1){m.userData.med=med;selo(m)}guardar(bases[0],m)}
 diz('Progresso carregado!')}}catch(e){podeSalvar=false;diz('Não consegui carregar o progresso salvo')}
 setInterval(salva,2000);addEventListener('pagehide',salva);document.addEventListener('visibilitychange',()=>{if(document.hidden)salva()});
 let ant=performance.now();
@@ -633,7 +667,7 @@ let x=jx+((K.KeyD||K.ArrowRight)?1:0)-((K.KeyA||K.ArrowLeft)?1:0),z=jy+((K.KeyS|
 yaw+=((K.KeyQ?1:0)-(K.KeyE?1:0))*2*dt;
 const d=Math.hypot(x,z);passo(eu,d>.1);
 {const u=eu.userData;u.ergue=carga?Math.min(1,(u.ergue||0)+dt*2.2):0;if(carga){const e=u.ergue;[2,3].forEach(i=>{u.m[i].rotation.x=-.9-2*e;u.m[i].userData.d.rotation.x=-.15});carga.m.position.set(0,.7+1.8*e,.85*(1-e));u.corpo.rotation.x=(1-e)*.45}}
-if(d>.1){const v=(carga?6:9)*(correndo?1.7:1)*dt/Math.max(1,d),s=Math.sin(yaw),c=Math.cos(yaw),mx=-z*s-x*c,mz=-z*c+x*s;const ax=eu.position.x,az=eu.position.z;let nx=Math.max(-21,Math.min(21,ax+mx*v)),nz=Math.max(-57,Math.min(57,az+mz*v));if(Math.abs(eu.position.y)<1){if(!passa(ax,az,nx,az))nx=ax;if(!passa(nx,az,nx,nz))nz=az}eu.position.x=nx;eu.position.z=nz;eu.rotation.y=Math.atan2(mx,mz)}
+if(d>.1){const v=(carga?6:9)*(usaMola?1.7:1)*dt/Math.max(1,d),s=Math.sin(yaw),c=Math.cos(yaw),mx=-z*s-x*c,mz=-z*c+x*s;const ax=eu.position.x,az=eu.position.z;let nx=Math.max(-21,Math.min(21,ax+mx*v)),nz=Math.max(-57,Math.min(57,az+mz*v));if(Math.abs(eu.position.y)<1){if(!passa(ax,az,nx,az))nx=ax;if(!passa(nx,az,nx,nz))nz=az}eu.position.x=nx;eu.position.z=nz;eu.rotation.y=Math.atan2(mx,mz)}
 const P=eu.position,naPorta=Math.abs(P.x-PX)<1.1&&Math.abs(P.z-PZ)<1.1;
 if(!naPorta)noPortal=false;else if(!noPortal){noPortal=true;if(carga&&carga.de!==bases[0])diz('Guarde o brinholt roubado antes de usar a passagem');else if(P.y<-5){P.y=0;yaw=Math.PI/2}else{P.y=Y;yaw=-Math.PI/2;diz('Sala de medicamento: chegue na máquina')}}
 if(P.y>1){P.x=Math.max(meuB.x-4.6,Math.min(meuB.x+4.6,P.x));P.z=Math.max(meuB.z-4.6,Math.min(meuB.z+4.6,P.z))}
@@ -692,7 +726,7 @@ else if(P.y>-5){
 const bp=$('pegar');bp.style.display=acao?'block':'none';if(bp.textContent!==rotulo)bp.textContent=rotulo;
 if(capsula)capsula.rotation.y+=dt;
 if(sel===null||!tem[sel]){const j=tem.findIndex(q=>q>0);sel=j<0?null:j}
-const html=MEDS.map((r,j)=>tem[j]?`<button data-i="${j}" class="${j===sel?'sel':''}">💊 ${r[0]} x${tem[j]}</button>`:'').join('');if(html!==invAntes)$('inv').innerHTML=invAntes=html;
+const html=(mola?`<button data-mola="1" class="${usaMola?'sel':''}"><img src="${icone('mola')}" alt="">Mola</button>`:'')+MEDS.map((r,j)=>tem[j]?`<button data-i="${j}" class="${j===sel?'sel':''}"><img src="${icone(j)}" alt="">${r[0]}<b>${tem[j]}</b></button>`:'').join('');if(html!==invAntes)$('inv').innerHTML=invAntes=html;
 const ap=$('aplicar'),pode=perto===MED&&capsula&&sel!==null;ap.style.display=pode?'block':'none';if(pode){const t='Aplicar '+MEDS[sel][0];if(ap.textContent!==t)ap.textContent=t}
 
 
