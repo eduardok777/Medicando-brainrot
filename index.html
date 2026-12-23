@@ -135,6 +135,14 @@ button{position:fixed;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;back
 #loja .barra{position:relative;height:28px;margin:6px 0 10px;border-radius:10px;background:#000a;border:2px solid #fff6;overflow:hidden}
 #loja .barra div{height:100%;background:linear-gradient(#7dff4a,#22a516)}
 #loja .barra span{position:absolute;inset:0;font-size:14px;line-height:28px;text-align:center;text-shadow:0 1px 3px #000}
+#menu{top:calc(8px + env(safe-area-inset-top,0px));right:8px;display:grid;grid-template-columns:62px 62px;gap:6px}
+#som{right:8px;top:calc(136px + env(safe-area-inset-top,0px))}
+#visual{right:56px;top:calc(136px + env(safe-area-inset-top,0px))}
+#evento{top:calc(186px + env(safe-area-inset-top,0px))}
+#din.t{left:8px;top:calc(8px + env(safe-area-inset-top,0px));padding:0;background:none;border:0;box-shadow:none;text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 4px 0 #000}
+#din .saldo{font-size:28px;line-height:1.15;color:#5dff3a;font-weight:700}
+#din .linha{font-size:14px;color:#ffe14d}
+#din small{font-size:12px;color:#fff}
 </style></head><body><div id="loja"></div>
 <div id="din" class="t"></div><div id="msg" class="t"></div>
 <div id="evento"></div><button id="som">⚙️</button><button id="visual">🎨</button><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
@@ -771,7 +779,8 @@ if((P.y>-5&&Math.abs(P.y-v.y)<1&&Math.abs(P.x-v.px)<.8&&Math.abs(P.z-v.pz)<.7)&&
 s.visible=true;escreve(s,'$'+Math.floor(m.userData.saldo).toLocaleString('pt-BR'));caixa+=m.userData.saldo});
 const $$=v=>'$'+Math.floor(v).toLocaleString('pt-BR',{notation:'compact',maximumFractionDigits:2});
 rendaTop=Math.floor(renda/(ligado(0)?5:1));
-$('din').innerHTML=`<div class="saldo"><i>💵</i>${$$(grana)}</div><small><em>+${$$(renda)}/s</em><em>x${bonus().toLocaleString('pt-BR')}</em></small><small>🧠 ${meu.slots.filter(m=>m).length}/${meu.slots.length} • coletar ${$$(caixa)}</small>`;
+const curto=v=>{const u=['','K','M','B','T'];let i=0;while(v>=1000&&i<4){v/=1000;i++}return '$'+(Math.floor(v*10)/10).toLocaleString('pt-BR')+u[i]};
+$('din').innerHTML=`<div class="saldo">💵 ${curto(grana)}</div><div class="linha">+${curto(renda)}/s • x${bonus().toLocaleString('pt-BR')}</div><small>🧠 ${meu.slots.filter(m=>m).length}/${meu.slots.length} • coletar ${curto(caixa)}</small>`;
 const dentro=Math.abs(P.x-meu.x)<5.2&&Math.abs(P.z-meu.z)<5.2&&P.y>-5,meuAndar=andarEu();
 andares.forEach((g,a)=>g.visible=!dentro||a<=meuAndar);
 meu.slots.forEach((m,i)=>{if(!m)return;const a=m.userData.andando?andarDe(i)&&Math.round(m.userData.y/H):andarDe(i);m.visible=!dentro||a<=meuAndar;m.userData.t.visible=!dentro||a===meuAndar;if(dentro&&a!==meuAndar)rotulos[i].visible=false});
