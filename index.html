@@ -143,9 +143,13 @@ button{position:fixed;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;back
 #din .saldo{font-size:28px;line-height:1.15;color:#5dff3a;font-weight:700}
 #din .linha{font-size:14px;color:#ffe14d}
 #din small{font-size:12px;color:#fff}
+#evicos{position:fixed;right:8px;bottom:calc(224px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:3px;z-index:1}
+#evicos button{position:static;width:40px;height:40px;padding:0;font-size:21px;line-height:1;border-radius:12px;border:2px solid #fff5;background:#10151a99;opacity:.45}
+#evicos button.on{opacity:1;border-color:#fff;background:#1f9d2e;box-shadow:0 0 10px #8dff3a}
+@media(orientation:landscape){#evicos{bottom:calc(122px + env(safe-area-inset-bottom,0px));flex-wrap:wrap-reverse;flex-direction:column;max-height:150px}}
 </style></head><body><div id="loja"></div>
 <div id="din" class="t"></div><div id="msg" class="t"></div>
-<div id="evento"></div><button id="som">⚙️</button><button id="visual">🎨</button><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
+<div id="evento"></div><div id="evicos"></div><button id="som">⚙️</button><button id="visual">🎨</button><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
 <button id="correr">🏃<br>Correr</button><button id="pular">⬆<br>Pular</button><div id="srv"></div><div id="joy"><div id="bola"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
@@ -800,6 +804,7 @@ const p2=P.y<-5?(Math.hypot(P.x+17,P.z-14)<3.5?MED:null):[LV,LI].find(l=>Math.hy
 chuvaFrutas(dt);if(perto===LI&&cicloVisto!==ciclo()){cicloVisto=ciclo();abre()}
 const on=lista();
 
+EV.forEach((n,i)=>{let b=$('evicos').children[i];if(!b){b=document.createElement('button');b.textContent=n.split(' ')[0];b.onclick=()=>diz(n+(ligado(i)?' (ligado agora)':' (desligado)'));$('evicos').append(b)}b.classList.toggle('on',ligado(i))});
 $('evento').style.display=on.length?'block':'none';if(on.length){const s=Math.ceil((Math.max(...on.map(i=>ativos[i]))-agoraSrv())/1000);$('evento').textContent=(on.length===1?EV[on[0]]:'🔥 '+on.map(i=>EV[i].split(' ')[0]).join(' ')+' '+on.length+' eventos')+' • '+s+'s'}
 if((spawn-=dt)<0){spawn=4.5;if(fila.length){novaGosma(...fila.shift());esteira[esteira.length-1].userData.admin=true}else novaGosma()}
 esteira=esteira.filter(m=>{m.position.z+=2.5*dt;
