@@ -158,6 +158,8 @@ for(const d of[-5.5,5.5]){box(.9,6,.9,ESC,frente,3,z+d);for(const y of[1.6,3.2,4
 b.sinal=placa(i?['BASE VAZIA']:['💊 '+n+' 💉','MEDICANDO'],frente-fx*.3,5.8,z,8,2.6,-fx*Math.PI/2);
 for(let k=0;k<8;k++){const v=vaga2(b,k);box(1.7,.12,1.7,0x6f778a,v.x,.16,v.z);box(1.4,.04,1.4,ESC,v.x,.24,v.z);neon(1.2,.08,1,v.px,.16,v.pz)}
 return b});
+function passa(ax,az,nx,nz){return bases.every(b=>{const den=(x,z)=>Math.abs(x-b.x)<5.3&&Math.abs(z-b.z)<5.3,a=den(ax,az);if(a===den(nx,nz))return true;
+return Math.abs(az-b.z)<4.7&&Math.abs(nz-b.z)<4.7&&((a?nx:ax)-b.x)*(b.x<0?-1:1)<0})}
 function vaga(b){return b.slots.indexOf(null)}
 function guardar(b,m){if(vaga(b)<0){S.remove(m);espera.push([b,m]);return}const i=vaga(b),v=vaga2(b,i);b.slots[i]=m;m.userData.andando=false;m.visible=true;m.userData.t.visible=true;m.position.set(v.x,v.y+.26,v.z);m.rotation.y=Math.atan2(0,b.z-v.z);S.add(m)}
 function enviar(b,m){const i=vaga(b),v=vaga2(b,i);b.slots[i]=m;m.userData.andando=true;m.userData.y=0;m.userData.rota=[[b.x<0?-7:7,b.z]];if(v.y)m.userData.rota.push([EX,EZ,v.y]);m.userData.rota.push([v.x,b.z],[v.x,v.z])}
@@ -261,7 +263,7 @@ const up=[0,0,0],desc=new Set();
 const UP=[['👟 Tênis turbo','Ande mais rápido','R$ 4,90'],['🧲 Coletor automático','O dinheiro vem sozinho','R$ 9,90'],['💰 Dinheiro em dobro','Seus brinholts rendem 2x','R$ 19,90']];
 function telaMenu(){let h='<button class="x" data-a="x">Fechar</button>';
 if(menu==='l'){h+='<h2>🛒 Loja</h2>';UP.forEach(([n,d,pr],i)=>h+=`<button data-a="u${i}"><b>Em breve</b>${n}<small>${d}</small></button>`);h+='<p>Esses itens ainda não estão à venda.</p>'}
-else if(menu==='r'){const f=Math.min(100,Math.floor(grana/custo()*100)),s=n=>Math.min(8+n,21);h+=`<h2>🔄 Renascimento ${renasc+1}</h2><p>Dinheiro: x${bonus().toLocaleString('pt-BR')} → <b>x${(bonus()+.5).toLocaleString('pt-BR')}</b></p><p>Slots: ${s(renasc)} → <b>${s(renasc+1)}</b></p><p>Precisa de $${custo().toLocaleString('pt-BR')}</p><div style="height:14px;background:#232b33;border-radius:8px"><div style="height:100%;width:${f}%;background:#8dff3a;border-radius:8px"></div></div><p>Você perde o dinheiro, os brinholts e os remédios.</p><button data-a="r">Renascer agora</button>`}
+else if(menu==='r'){const f=Math.min(100,Math.floor(grana/custo()*100)),s=n=>Math.min(8+n,21);h+=`<h2>🔄 Renascimento ${renasc+1}</h2><p>Dinheiro: x${bonus().toLocaleString('pt-BR')} → <b>x${(bonus()+.5).toLocaleString('pt-BR')}</b></p><p>Slots: ${s(renasc)} → <b>${s(renasc+1)}</b></p><p>Precisa de $${custo().toLocaleString('pt-BR')}</p><div style="height:14px;background:#232b33;border-radius:8px"><div style="height:100%;width:${f}%;background:#8dff3a;border-radius:8px"></div></div><p>Você perde só o dinheiro. Os brinholts e os remédios continuam.</p><button data-a="r">Renascer agora</button>`}
 else if(menu==='a')h+=telaAdmin();
 else if(menu==='v'){h+='<h2>🎨 Seu personagem</h2>';PARTES.forEach(([n,op],i)=>{h+=`<p>${n}</p><div style="display:flex;gap:6px;flex-wrap:wrap">`+op.map((c,j)=>`<button data-a="z${i}_${j}" style="width:auto;min-width:46px;min-height:46px;margin:0;border:4px solid ${look[i]===j?'#8dff3a':'#555'};background:${typeof c==='number'?'#'+c.toString(16).padStart(6,'0'):'#232b33'}">${typeof c==='number'?'':c}</button>`).join('')+'</div>'})}
 else{h+=`<h2>📘 Índice ${desc.size}/${TIPOS.length}</h2><div class="grade">`;TIPOS.forEach(([n,c,p,r],k)=>{const v=desc.has(k);h+=`<button style="--c:${v?'#'+c.toString(16).padStart(6,'0'):'#555'}"><i>${v?'🧪':'❓'}</i>${v?n:'???'}<small>${v?'$'+r.toLocaleString('pt-BR')+'/s':'Ainda não descoberto'}</small></button>`});h+='</div>'}
@@ -296,7 +298,7 @@ if(a[0]==='c'){if(grana<MEDS[i][3])diz('Dinheiro insuficiente');else{grana-=MEDS
 abre()};
 const custo=()=>10000*(renasc+1)**2,bonus=()=>1+renasc*.5;
 const renascer=()=>{if(grana<custo())return diz('Junte $'+custo()+' para renascer');if(carga)return diz('Guarde a gosma primeiro');
-renasc++;grana=100;pend={};espera.length=0;for(const o of bots){if(o.carga&&o.carga.de===bases[0]){o.g.remove(o.carga.m);o.carga=null}o.alvo=null}tem=MEDS.map(()=>0);if(capsula){S.remove(capsula);capsula=null}bases[0].slots.forEach(m=>{if(m)S.remove(m)});bases[0].slots=Array(Math.min(8+renasc,21)).fill(null);if(8+renasc<=21)novaVaga(7+renasc);if(eu.position.y>1)eu.position.y=0;diz('Renasceu! x'+bonus()+' de dinheiro e '+bases[0].slots.length+' slots');som('renascer');salva()};
+renasc++;grana=100;bases[0].slots.forEach(m=>{if(m)m.userData.saldo=0});for(const e of espera)e[1].userData.saldo=0;if(capsula)capsula.userData.saldo=0;while(bases[0].slots.length<Math.min(8+renasc,21))bases[0].slots.push(null);if(8+renasc<=21)novaVaga(7+renasc);if(eu.position.y>1)eu.position.y=0;diz('Renasceu! x'+bonus()+' de dinheiro e '+bases[0].slots.length+' slots');som('renascer');salva()};
 
 
 // ===== ADMIN ONLINE (Firebase) =====
@@ -360,7 +362,7 @@ let x=jx+((K.KeyD||K.ArrowRight)?1:0)-((K.KeyA||K.ArrowLeft)?1:0),z=jy+((K.KeyS|
 yaw+=((K.KeyQ?1:0)-(K.KeyE?1:0))*2*dt;
 const d=Math.hypot(x,z);passo(eu,d>.1);
 {const u=eu.userData;u.ergue=carga?Math.min(1,(u.ergue||0)+dt*2.2):0;if(carga){const e=u.ergue;[2,3].forEach(i=>{u.m[i].rotation.x=-.9-2*e;u.m[i].userData.d.rotation.x=-.15});carga.m.position.set(0,.7+1.8*e,.85*(1-e));u.corpo.rotation.x=(1-e)*.45}}
-if(d>.1){const v=(carga?6:9)*(correndo?1.7:1)*(ligado(3)?1.5:1)*dt/Math.max(1,d),s=Math.sin(yaw),c=Math.cos(yaw),mx=-z*s-x*c,mz=-z*c+x*s;eu.position.x=Math.max(-21,Math.min(21,eu.position.x+mx*v));eu.position.z=Math.max(-29,Math.min(29,eu.position.z+mz*v));eu.rotation.y=Math.atan2(mx,mz)}
+if(d>.1){const v=(carga?6:9)*(correndo?1.7:1)*(ligado(3)?1.5:1)*dt/Math.max(1,d),s=Math.sin(yaw),c=Math.cos(yaw),mx=-z*s-x*c,mz=-z*c+x*s;const ax=eu.position.x,az=eu.position.z;let nx=Math.max(-21,Math.min(21,ax+mx*v)),nz=Math.max(-29,Math.min(29,az+mz*v));if(Math.abs(eu.position.y)<1){if(!passa(ax,az,nx,az))nx=ax;if(!passa(nx,az,nx,nz))nz=az}eu.position.x=nx;eu.position.z=nz;eu.rotation.y=Math.atan2(mx,mz)}
 const P=eu.position,naPorta=Math.abs(P.x-PX)<1.1&&Math.abs(P.z-PZ)<1.1;
 if(!naPorta)noPortal=false;else if(!noPortal){noPortal=true;if(carga&&carga.de!==bases[0])diz('Guarde o brinholt roubado antes de usar a passagem');else if(P.y<-5){P.y=0;yaw=Math.PI/2}else{P.y=Y;yaw=-Math.PI/2;diz('Sala de medicamento: chegue na máquina')}}
 if(P.y>1){P.x=Math.max(meuB.x-4.6,Math.min(meuB.x+4.6,P.x));P.z=Math.max(meuB.z-4.6,Math.min(meuB.z+4.6,P.z))}
