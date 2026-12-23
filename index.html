@@ -119,6 +119,10 @@ button{position:fixed;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;back
 #srv button{position:static;display:block;width:100%;margin:8px 0;padding:14px;text-align:left;border-color:#8dff3a;touch-action:pan-y}
 #srv b{float:right}
 #srv .priv{opacity:.6;border-color:#ffd21f}
+#loja .abas .m4{background:linear-gradient(#ff8fa3,#e0244a)}
+#loja .abas .m5{background:linear-gradient(#ffd98a,#c9861f)}
+.carta.m4{background:radial-gradient(circle at 50% 38%,#c02848,#2e0711 75%)}
+.carta.m5{background:radial-gradient(circle at 50% 38%,#b97a1c,#2e1b05 75%)}
 </style></head><body><div id="loja"></div>
 <div id="din" class="t"></div><div id="msg" class="t"></div>
 <div id="evento"></div><button id="som">🔊</button><button id="visual">🎨</button><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
@@ -276,7 +280,7 @@ function etiqueta(n,k,r){const c=document.createElement('canvas');c.width=512;c.
 if(RAROS[k][0]==='SECRETO'){g.fillStyle='#000';g.fillRect(146,4,220,56);g.lineWidth=4;g.strokeStyle='#fff';g.strokeRect(146,4,220,56);g.lineWidth=10;g.strokeStyle='#172033'}
 [[RAROS[k][0],RAROS[k][1],46],[n,'#fff',106],['$'+r.toLocaleString('pt-BR')+'/s','#8dff3a',150]].forEach(([t,cor,y])=>{g.font='700 46px Fredoka,system-ui';g.strokeText(t,256,y,500);g.fillStyle=cor;g.fillText(t,256,y,500)});
 const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(2.9,.9,1);return s}
-const MUT=[['Normal',1,'#ffffff'],['Ouro',2,'#ffd21f'],['Diamante',4,'#6fe6ff'],['Rainbow',10,'#ff5fd2']],geosMut={},fotos={};
+const MUT=[['Normal',1,'#ffffff'],['Ouro',2,'#ffd21f'],['Diamante',4,'#6fe6ff'],['Rainbow',10,'#ff5fd2'],['Morango',5,'#ff3b5c'],['Taco',2.5,'#e0a030']],geosMut={},fotos={};
 function pinta(c,k,mt){if(!mt)return;let n=0;c.traverse(o=>{if(!o.isMesh)return;const id=k+'_'+mt+'_'+n++,cor=o.geometry.attributes.color,tinta=new THREE.Color(MUT[mt][2]);
 if(cor){if(!geosMut[id]){const geo=o.geometry.clone(),a=geo.attributes.color,pos=geo.attributes.position,t=new THREE.Color();for(let i=0;i<a.count;i++){const l=a.getX(i)*.3+a.getY(i)*.6+a.getZ(i)*.1;if(mt===3)t.setHSL((((pos.getY(i)+o.position.y)*.75+pos.getX(i)*.3)%1+1)%1,1,.55);else t.copy(tinta);const f=l<.08?.15:.55+l*.6;a.setXYZ(i,Math.min(1,t.r*f),Math.min(1,t.g*f),Math.min(1,t.b*f))}geosMut[id]=geo}o.geometry=geosMut[id]}
 else{o.material=o.material.clone();if(mt===3)tinta.setHSL(Math.random(),1,.55);o.material.color.lerp(tinta,.75)}})}
@@ -346,7 +350,7 @@ $('pegar').onclick=()=>{if(acao)acao()};
 $('inv').onclick=e=>{const b=e.target.closest('[data-i]');if(b)sel=+b.dataset.i};
 $('aplicar').onclick=()=>{const m=capsula;if(!m||!tem[sel])return;const x=MEDS[sel][2];if(x<=(m.userData.med||1))return diz('Esse brinholt já tem um remédio igual ou mais forte');tem[sel]--;m.userData.med=x;som('medicar');const cruz=new THREE.Group();box(.5,.16,.16,VD,0,0,0,cruz);box(.16,.5,.16,VD,0,0,0,cruz);cruz.position.y=TIPOS[m.userData.k][4]+1.8;m.add(cruz);diz('Medicado! Rende '+num(x)+'x. Agora leve de volta')};
 function naMao(m){m.position.set(0,2.2,0);m.rotation.y=0;m.visible=true;m.userData.t.visible=true;eu.add(m);carga={m,de:bases[0]}}
-$('comprar').onclick=()=>{const m=alvoCompra;if(!m||!esteira.includes(m))return;const p=(Math.round(TIPOS[m.userData.k][2]*(ligado(2)?.5:1)))*MUT[m.userData.mt||0][1];
+$('comprar').onclick=()=>{const m=alvoCompra;if(!m||!esteira.includes(m))return;const p=(Math.round(TIPOS[m.userData.k][2]))*MUT[m.userData.mt||0][1];
 if(vaga(bases[0])<0)return diz('Laboratório cheio. Renasça para ter mais slots');if(grana<p)return diz('Falta dinheiro: $'+p.toLocaleString('pt-BR'));
 grana-=p;m.remove(m.userData.preco);esteira=esteira.filter(e=>e!==m);desc.add(m.userData.k);if(m.userData.mt)desc.add(m.userData.k+':'+m.userData.mt);som('comprar');enviar(bases[0],m);diz(TIPOS[m.userData.k][0]+' está indo para a sua base')};
 const andarEu=()=>Math.max(0,Math.round(eu.position.y/H));
@@ -395,7 +399,7 @@ $('som').onclick=()=>{mudo=!mudo;$('som').textContent=mudo?'🔇':'🔊';try{loc
 function vestir(){const v=eu;eu=boneco(bases[0].cor);eu.position.copy(v.position);eu.rotation.copy(v.rotation);if(carga)eu.add(carga.m);S.remove(v)}
 function diz(t){$('msg').textContent=t;aviso=3}
 let esteira=[],spawn=0;
-function novaGosma(f,fm){let r=Math.random(),k=r<.455?3:r<.755?4:r<.905?0:r<.975?1:r<.995?(Math.random()<.5?5:7):r<.9999?6:(Math.random()<.5?2:8);if(ligado(1))k=r<.5?1:r<.8?(Math.random()<.5?5:7):r<.99?6:(Math.random()<.5?2:8);if(f!==undefined)k=f;const q=Math.random(),mt=fm!==undefined?fm:q<.01?3:q<.05?2:q<.15?1:0,m=gosma(k,mt);m.position.set(0,0,-56);const t=texto(TIPOS[k][2]?'$'+TIPOS[k][2]*MUT[mt][1]:'GRÁTIS',mt?MUT[mt][2]:'#ffe14d');t.position.y=TIPOS[k][4]+1.95;t.scale.set(2.6,.65,1);m.add(t);m.userData.preco=t;S.add(m);esteira.push(m)}
+function novaGosma(f,fm){let r=Math.random(),k=r<.455?3:r<.755?4:r<.905?0:r<.975?1:r<.995?(Math.random()<.5?5:7):r<.9999?6:(Math.random()<.5?2:8);if(f!==undefined)k=f;const q=Math.random(),mt=fm!==undefined?fm:daEvento(q<.01?3:q<.05?2:q<.15?1:0),m=gosma(k,mt);m.position.set(0,0,-56);const t=texto(TIPOS[k][2]?'$'+TIPOS[k][2]*MUT[mt][1]:'GRÁTIS',mt?MUT[mt][2]:'#ffe14d');t.position.y=TIPOS[k][4]+1.95;t.scale.set(2.6,.65,1);m.add(t);m.userData.preco=t;S.add(m);esteira.push(m)}
 
 function larga(o){ // devolve a gosma carregada ao dono
 const c=o.carga;if(!c)return;o.g.remove(c.m);guardar(c.de,c.m);o.carga=null}
@@ -426,9 +430,22 @@ cv.onpointerup=cv.onpointercancel=e=>dedos.delete(e.pointerId);
 cv.onwheel=e=>{zoom=Math.max(1,Math.min(15,zoom+e.deltaY*.01))};
 const MEDS=[['Pílula Verde','Comum',1.2,100],['Xarope Turbo','Comum',1.5,300],['Cápsula Azul','Raro',2,1000],['Elixir Violeta','Épico',3,50000],['Soro Solar','Lendário',5,500000],['Néctar Invisível','Secreto',10,5000000],['Superdose Cósmica','OP',20,50000000]];let tem=MEDS.map(()=>0);
 const num=v=>v.toLocaleString('pt-BR');
+// mutação dos eventos
+const sorteia=()=>{const l=Object.keys(MUTEV).filter(i=>ligado(+i)).map(i=>MUTEV[i]);return l.length?l[Math.random()*l.length|0]:0};
+function daEvento(mt){const e=sorteia();return e&&Math.random()<.5&&MUT[e][1]>MUT[mt][1]?e:mt}
+let tMuta=8;
+function mutaBase(dt){if((tMuta-=dt)>0)return;tMuta=8;const meu=bases[0];meu.slots.forEach((m,i)=>{if(!m||m.userData.andando)return;const e=sorteia();if(!e||Math.random()>.25||MUT[e][1]<=MUT[m.userData.mt||0][1])return;
+const n=gosma(m.userData.k,e);n.userData.saldo=m.userData.saldo||0;n.userData.andando=false;
+if(m.userData.med>1){n.userData.med=m.userData.med;const c=new THREE.Group();box(.5,.16,.16,VD,0,0,0,c);box(.16,.5,.16,VD,0,0,0,c);c.position.y=TIPOS[m.userData.k][4]+1.8;n.add(c)}
+n.position.copy(m.position);n.rotation.copy(m.rotation);S.remove(m);S.add(n);meu.slots[i]=n;desc.add(m.userData.k);desc.add(m.userData.k+':'+e);diz(TIPOS[m.userData.k][0]+' pegou a mutação '+MUT[e][0]+'!')})}
+// estoque da farmácia
+const REPOE=300000,ciclo=()=>Math.floor(agoraSrv()/REPOE);
+let comprado={c:0,q:{}},cicloVisto=0;try{comprado=JSON.parse(localStorage.getItem('medicando-estoque'))||comprado}catch(e){}
+function estoque(i){if(comprado.c!==ciclo())comprado={c:ciclo(),q:{}};return Math.max(0,([10,8,6,4,3,2,1][i]??3)-(comprado.q[MEDS[i][0]]||0))}
+function baixaEstoque(i){estoque(i);comprado.q[MEDS[i][0]]=(comprado.q[MEDS[i][0]]||0)+1;try{localStorage.setItem('medicando-estoque',JSON.stringify(comprado))}catch(e){}}
 const venda=k=>Math.round(TIPOS[k][2]*.8);
 let menu=null,ativos={},prox=90,ultimo=-1,dur=60;
-const EV=['🌧️ Chuva de dinheiro: rende 5x','👑 Invasão rara na esteira','🏷️ Brainrots pela metade do preço','⚡ Turbo: corra mais'];
+const EV=['🌧️ Chuva de dinheiro: rende 5x','🍓 Evento do Morango: mutação 5x','🌮 Evento do Taco: mutação 2,5x'],MUTEV={1:4,2:5};
 const ligado=i=>(ativos[i]||0)>agoraSrv(),lista=()=>EV.map((n,i)=>i).filter(ligado);
 function comeca(){ultimo=(ultimo+1)%EV.length;ativos[ultimo]=agoraSrv()+40000;diz('Começou um evento!')}
 const up=[0,0,0],desc=new Set();
@@ -461,7 +478,7 @@ box(1.2,1.2,.2,0xffffff,0,5.1,0,g);box(.8,.26,.26,0x1fb85a,0,5.1,0,g);box(.26,.8
 function abre(){const p=$('loja');p.classList.toggle('vis',menu==='v');p.classList.toggle('adm',menu==='a');p.classList.toggle('farm',!menu&&perto===LI);p.classList.toggle('vend',!menu&&perto===LV);if(menu){p.style.display='block';const s=p.scrollTop;p.innerHTML=telaMenu();p.scrollTop=s;return}const aberta=perto&&perto!==MED;p.style.display=aberta?'block':'none';if(!aberta)return;let h='<button class="x" data-a="x">Fechar</button>';
 if(perto===LV){h+='<h2>💰 Venda seus brainrots</h2>';let n=0;bases[0].slots.forEach((m,i)=>{if(m&&!m.userData.andando){n++;const k=m.userData.k;h+=`<button data-a="v${i}" style="--c:#${TIPOS[k][1].toString(16).padStart(6,'0')}"><img class="foto" alt="" src="${foto(k,m.userData.mt||0)}">${TIPOS[k][0]}<small>Vaga ${i+1}${m.userData.med?' • 💊 '+num(m.userData.med)+'x':''}</small><em>Vender por $${Math.round(venda(k)*MUT[m.userData.mt||0][1]*(m.userData.med||1)).toLocaleString('pt-BR')}</em></button>`}});if(!n)h+='<p>Você ainda não tem brainrots para vender.</p>'}
 else if(perto===MED){h+='<h2>Máquina de medicar</h2><p>Compre remédios na Farmácia. Um mais forte substitui o anterior.</p>';let n=0;bases[0].slots.forEach((m,i)=>{if(m&&!m.userData.andando)MEDS.forEach(([nome,,x],j)=>{if(tem[j]&&x>(m.userData.med||1)){n++;h+=`<button data-a="m${i}_${j}">${TIPOS[m.userData.k][0]} (vaga ${i+1}): ${nome} ${num(x)}x (tem ${tem[j]})</button>`}})});if(!n)h+='<p>Nada para aplicar agora.</p>'}
-else{h+='<h2>💊 Farmácia</h2><div class="grade">';const COR=['#b8c2cc','#b8c2cc','#4aa8ff','#b96bff','#ffc21f','#ff5fa8','#ff4d4d'];MEDS.forEach(([n,r,x,v],i)=>h+=`<button data-a="c${i}" style="--c:${COR[i]}"><i>💊</i>${n}<small>${r}</small><b>${num(x)}x</b><em>$${num(v)}</em><small>Você tem ${tem[i]}</small></button>`);h+='</div>'}
+else{h+='<h2>💊 Farmácia</h2><p>Estoque repõe em '+Math.ceil((REPOE-agoraSrv()%REPOE)/60000)+' min</p><div class="grade">';const COR=['#b8c2cc','#b8c2cc','#4aa8ff','#b96bff','#ffc21f','#ff5fa8','#ff4d4d'];MEDS.forEach(([n,r,x,v],i)=>h+=`<button data-a="c${i}" style="--c:${COR[i]}"><i>💊</i>${n}<small>${r}</small><b>${num(x)}x</b><em>$${num(v)}</em><small>Você tem ${tem[i]}</small><small>${estoque(i)?'Estoque: '+estoque(i):'ESGOTADO'}</small></button>`);h+='</div>'}
 const rolagem=p.scrollTop;p.innerHTML=h;p.scrollTop=rolagem}
 $('loja').onclick=e=>{const alvo=e.target.closest('[data-a]'),a=alvo&&alvo.dataset.a;if(!a)return;if(a==='x'){menu=null;$('loja').style.display='none';return}const i=+a.slice(1),meu=bases[0];
 if(a==='r')renascer();
@@ -470,7 +487,7 @@ if(a[0]==='z'){const[q,j]=a.slice(1).split('_').map(Number);look[q]=j;vestir();t
 if(a[0]==='u')diz('Em breve!');
 if(a[0]==='m'){const[s,j]=a.slice(1).split('_').map(Number),m=meu.slots[s];if(m&&tem[j]>0&&MEDS[j][2]>(m.userData.med||1)){{som('medicar');tem[j]--;m.userData.med=MEDS[j][2];const cruz=new THREE.Group();box(.5,.16,.16,0x8dff3a,0,0,0,cruz);box(.16,.5,.16,0x8dff3a,0,0,0,cruz);cruz.position.y=TIPOS[m.userData.k][4]+1.8;m.add(cruz);if(tubo)S.remove(tubo);tubo=gosma(m.userData.k,m.userData.mt);tubo.remove(tubo.userData.t);tubo.position.set(-17,Y+.9,14);S.add(tubo);tTubo=6;diz('Medicada! Agora rende '+num(m.userData.med)+'x')}}}
 if(a[0]==='v'){const m=meu.slots[i];if(m&&!m.userData.andando){grana+=Math.floor(m.userData.saldo||0)+Math.round(venda(m.userData.k)*MUT[m.userData.mt||0][1]*(m.userData.med||1));S.remove(m);meu.slots[i]=null;diz('Vendido!');som('vender')}}
-if(a[0]==='c'){if(grana<MEDS[i][3])diz('Dinheiro insuficiente');else{grana-=MEDS[i][3];tem[i]++;som('comprar')}}
+if(a[0]==='c'){if(estoque(i)<1)diz('Esgotado! Espere repor');else if(grana<MEDS[i][3])diz('Dinheiro insuficiente');else{grana-=MEDS[i][3];tem[i]++;baixaEstoque(i);som('comprar')}}
 abre()};
 const custo=()=>10000*(renasc+1)**2,bonus=()=>1+renasc*.5;
 const renascer=()=>{if(grana<custo())return diz('Junte $'+custo()+' para renascer');if(carga)return diz('Guarde a gosma primeiro');
@@ -594,7 +611,7 @@ let x=jx+((K.KeyD||K.ArrowRight)?1:0)-((K.KeyA||K.ArrowLeft)?1:0),z=jy+((K.KeyS|
 yaw+=((K.KeyQ?1:0)-(K.KeyE?1:0))*2*dt;
 const d=Math.hypot(x,z);passo(eu,d>.1);
 {const u=eu.userData;u.ergue=carga?Math.min(1,(u.ergue||0)+dt*2.2):0;if(carga){const e=u.ergue;[2,3].forEach(i=>{u.m[i].rotation.x=-.9-2*e;u.m[i].userData.d.rotation.x=-.15});carga.m.position.set(0,.7+1.8*e,.85*(1-e));u.corpo.rotation.x=(1-e)*.45}}
-if(d>.1){const v=(carga?6:9)*(correndo?1.7:1)*(ligado(3)?1.5:1)*dt/Math.max(1,d),s=Math.sin(yaw),c=Math.cos(yaw),mx=-z*s-x*c,mz=-z*c+x*s;const ax=eu.position.x,az=eu.position.z;let nx=Math.max(-21,Math.min(21,ax+mx*v)),nz=Math.max(-57,Math.min(57,az+mz*v));if(Math.abs(eu.position.y)<1){if(!passa(ax,az,nx,az))nx=ax;if(!passa(nx,az,nx,nz))nz=az}eu.position.x=nx;eu.position.z=nz;eu.rotation.y=Math.atan2(mx,mz)}
+if(d>.1){const v=(carga?6:9)*(correndo?1.7:1)*dt/Math.max(1,d),s=Math.sin(yaw),c=Math.cos(yaw),mx=-z*s-x*c,mz=-z*c+x*s;const ax=eu.position.x,az=eu.position.z;let nx=Math.max(-21,Math.min(21,ax+mx*v)),nz=Math.max(-57,Math.min(57,az+mz*v));if(Math.abs(eu.position.y)<1){if(!passa(ax,az,nx,az))nx=ax;if(!passa(nx,az,nx,nz))nz=az}eu.position.x=nx;eu.position.z=nz;eu.rotation.y=Math.atan2(mx,mz)}
 const P=eu.position,naPorta=Math.abs(P.x-PX)<1.1&&Math.abs(P.z-PZ)<1.1;
 if(!naPorta)noPortal=false;else if(!noPortal){noPortal=true;if(carga&&carga.de!==bases[0])diz('Guarde o brinholt roubado antes de usar a passagem');else if(P.y<-5){P.y=0;yaw=Math.PI/2}else{P.y=Y;yaw=-Math.PI/2;diz('Sala de medicamento: chegue na máquina')}}
 if(P.y>1){P.x=Math.max(meuB.x-4.6,Math.min(meuB.x+4.6,P.x));P.z=Math.max(meuB.z-4.6,Math.min(meuB.z+4.6,P.z))}
@@ -602,10 +619,11 @@ if(P.y<-5){P.x=Math.max(-19,Math.min(-6.6,P.x));P.z=Math.max(7.6,Math.min(20.4,P
 if(tubo){tubo.rotation.y+=dt*2;if((tTubo-=dt)<0){S.remove(tubo);tubo=null}}
 const p2=P.y<-5?(Math.hypot(P.x+17,P.z-14)<3.5?MED:null):[LV,LI].find(l=>Math.hypot(P.x-l.x,P.z-l.z)<2.8)||null;if(p2!==perto){perto=p2;abre()}
 
+mutaBase(dt);if(perto===LI&&cicloVisto!==ciclo()){cicloVisto=ciclo();abre()}
 const on=lista();
 if(!on.length){if((prox-=dt)<0){comeca();prox=120}}else prox=Math.max(prox,120);
 $('evento').style.display=on.length?'block':'none';if(on.length){const s=Math.ceil((Math.max(...on.map(i=>ativos[i]))-agoraSrv())/1000);$('evento').textContent=(on.length===1?EV[on[0]]:'🔥 '+on.map(i=>[...EV[i]][0]).join(' ')+' '+on.length+' eventos')+' • '+s+'s'}
-if((spawn-=dt)<0){spawn=ligado(1)?1.5:2.5;novaGosma()}
+if((spawn-=dt)<0){spawn=2.5;novaGosma()}
 esteira=esteira.filter(m=>{m.position.z+=2.5*dt;
 if(m.position.z>57){S.remove(m);return false}return true});
 
@@ -640,7 +658,7 @@ meu.slots.forEach((m,i)=>{if(!m)return;const a=m.userData.andando?andarDe(i)&&Ma
 const noElev=Math.hypot(P.x-EX,P.z-EZ)<1&&P.y>-5;
 $('sobe').style.display=noElev&&meuAndar<maxAndar()?'block':'none';$('desce').style.display=noElev&&meuAndar>0?'block':'none';
 alvoCompra=null;if(!carga&&Math.abs(P.y)<1){let perto2=4;for(const m of esteira){const q=m.position.distanceTo(P);if(q<perto2){perto2=q;alvoCompra=m}}}
-const bc=$('comprar');bc.style.display=alvoCompra?'block':'none';if(alvoCompra){const k=alvoCompra.userData.k,t='Comprar '+TIPOS[k][0]+(alvoCompra.userData.mt?' '+MUT[alvoCompra.userData.mt][0]:'')+'\n'+(TIPOS[k][2]?'$'+Math.round(TIPOS[k][2]*MUT[alvoCompra.userData.mt][1]*(ligado(2)?.5:1)).toLocaleString('pt-BR'):'Grátis')+'  •  +$'+(TIPOS[k][3]*MUT[alvoCompra.userData.mt][1]).toLocaleString('pt-BR')+'/s';if(bc.textContent!==t)bc.textContent=t}
+const bc=$('comprar');bc.style.display=alvoCompra?'block':'none';if(alvoCompra){const k=alvoCompra.userData.k,t='Comprar '+TIPOS[k][0]+(alvoCompra.userData.mt?' '+MUT[alvoCompra.userData.mt][0]:'')+'\n'+(TIPOS[k][2]?'$'+Math.round(TIPOS[k][2]*MUT[alvoCompra.userData.mt][1]).toLocaleString('pt-BR'):'Grátis')+'  •  +$'+(TIPOS[k][3]*MUT[alvoCompra.userData.mt][1]).toLocaleString('pt-BR')+'/s';if(bc.textContent!==t)bc.textContent=t}
 acao=null;let rotulo='';ancora.set(-15.2,Y+2.4,14);const nome=m=>TIPOS[m.userData.k][0];
 if(perto===MED){
  if(carga&&carga.de===meu&&!capsula){rotulo='Colocar na cápsula';acao=()=>{capsula=carga.m;eu.remove(capsula);capsula.position.set(-17,Y+.9,14);S.add(capsula);carga=null}}
