@@ -123,6 +123,8 @@ button{position:fixed;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;back
 #loja .abas .m5{background:linear-gradient(#ffd98a,#c9861f)}
 .carta.m4{background:radial-gradient(circle at 50% 38%,#c02848,#2e0711 75%)}
 .carta.m5{background:radial-gradient(circle at 50% 38%,#b97a1c,#2e1b05 75%)}
+#loja .abas .m6{background:linear-gradient(90deg,#ff8fa3,#ffd98a)}
+.carta.m6{background:linear-gradient(135deg,#c02848,#b97a1c)}
 </style></head><body><div id="loja"></div>
 <div id="din" class="t"></div><div id="msg" class="t"></div>
 <div id="evento"></div><button id="som">🔊</button><button id="visual">🎨</button><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
@@ -280,8 +282,8 @@ function etiqueta(n,k,r){const c=document.createElement('canvas');c.width=512;c.
 if(RAROS[k][0]==='SECRETO'){g.fillStyle='#000';g.fillRect(146,4,220,56);g.lineWidth=4;g.strokeStyle='#fff';g.strokeRect(146,4,220,56);g.lineWidth=10;g.strokeStyle='#172033'}
 [[RAROS[k][0],RAROS[k][1],46],[n,'#fff',106],['$'+r.toLocaleString('pt-BR')+'/s','#8dff3a',150]].forEach(([t,cor,y])=>{g.font='700 46px Fredoka,system-ui';g.strokeText(t,256,y,500);g.fillStyle=cor;g.fillText(t,256,y,500)});
 const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(2.9,.9,1);return s}
-const MUT=[['Normal',1,'#ffffff'],['Ouro',2,'#ffd21f'],['Diamante',4,'#6fe6ff'],['Rainbow',10,'#ff5fd2'],['Morango',5,'#ff3b5c'],['Taco',2.5,'#e0a030']],geosMut={},fotos={};
-function pinta(c,k,mt){if(!mt)return;let n=0;c.traverse(o=>{if(!o.isMesh)return;const id=k+'_'+mt+'_'+n++,cor=o.geometry.attributes.color,tinta=new THREE.Color(MUT[mt][2]);
+const MUT=[['Normal',1,'#ffffff'],['Ouro',2,'#ffd21f'],['Diamante',4,'#6fe6ff'],['Rainbow',10,'#ff5fd2'],['Morango',5,'#ff3b5c'],['Taco',2.5,'#e0a030'],['Morango+Taco',7.5,'#ff7a3c']],geosMut={},fotos={};
+function pinta(c,k,mt){if(!mt||mt>=4)return;let n=0;c.traverse(o=>{if(!o.isMesh)return;const id=k+'_'+mt+'_'+n++,cor=o.geometry.attributes.color,tinta=new THREE.Color(MUT[mt][2]);
 if(cor){if(!geosMut[id]){const geo=o.geometry.clone(),a=geo.attributes.color,pos=geo.attributes.position,t=new THREE.Color();for(let i=0;i<a.count;i++){const l=a.getX(i)*.3+a.getY(i)*.6+a.getZ(i)*.1;if(mt===3)t.setHSL((((pos.getY(i)+o.position.y)*.75+pos.getX(i)*.3)%1+1)%1,1,.55);else t.copy(tinta);const f=l<.08?.15:.55+l*.6;a.setXYZ(i,Math.min(1,t.r*f),Math.min(1,t.g*f),Math.min(1,t.b*f))}geosMut[id]=geo}o.geometry=geosMut[id]}
 else{o.material=o.material.clone();if(mt===3)tinta.setHSL(Math.random(),1,.55);o.material.color.lerp(tinta,.75)}})}
 let estudio=null;
@@ -291,7 +293,8 @@ const{r,s,c}=estudio,o=molde(k).clone();pinta(o,k,mt);s.add(o);const b=new THREE
 c.position.set(m.x+d*.35,m.y+d*.18,m.z+d*.92);c.lookAt(m);r.render(s,c);s.remove(o);return fotos[id]=r.domElement.toDataURL()}
 function gosma(k,mt=0){const[n,,,base,s]=TIPOS[k],r=base*MUT[mt][1],g=new THREE.Group();const c=molde(k).clone(),f=Math.random()*9;pinta(c,k,mt);g.add(c);c.getObjectByName('base').onBeforeRender=()=>anima(k,c,f);
 if(k===0){const v=new THREE.Mesh(new THREE.SphereGeometry(.46,20,14),new THREE.MeshLambertMaterial({color:0xcfeeff,transparent:true,opacity:.22,depthWrite:false}));v.position.set(0,1.52,.16);v.scale.set(1,1,1.15);c.add(v)}
-if(mt===4||mt===5){const f=fruta(mt);f.position.y=new THREE.Box3().setFromObject(c).max.y+.2;g.add(f)}
+if(mt>=4){const topo=new THREE.Box3().setFromObject(c).max.y+.2,l=mt===6?[4,5]:[mt];l.forEach((e,i)=>{const f=fruta(e);f.position.set(l.length>1?(i?.45:-.45):0,topo,0);g.add(f)});
+const cv=document.createElement('canvas');cv.width=256;cv.height=96;const x=cv.getContext('2d');x.font='70px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(l.map(e=>e===4?'🍓':'🌮').join(''),128,52);const ic=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));ic.scale.set(1.6,.6,1);ic.position.y=s+1.8;g.add(ic)}
 const t=etiqueta(mt?n+' • '+MUT[mt][0]:n,k,r);t.position.y=s+1.1;g.add(t);g.userData={k,t,mt};return g}
 
 function pessoa(cor){const g=new THREE.Group(),PELE=0xffd3a1,CAB=0x4a2c17;box(.82,.9,.48,0xffffff,0,1.18,0,g);box(.3,.8,.04,cor,0,1.22,.25,g);box(.86,.14,.52,0x24345c,0,.76,0,g);box(.18,.06,.03,0x1fb85a,.27,1.36,.26,g);box(.06,.18,.03,0x1fb85a,.27,1.36,.26,g);box(.6,.6,.2,0x1fb85a,0,1.25,-.34,g);
@@ -400,7 +403,7 @@ $('som').onclick=()=>{mudo=!mudo;$('som').textContent=mudo?'🔇':'🔊';try{loc
 function vestir(){const v=eu;eu=boneco(bases[0].cor);eu.position.copy(v.position);eu.rotation.copy(v.rotation);if(carga)eu.add(carga.m);S.remove(v)}
 function diz(t){$('msg').textContent=t;aviso=3}
 let esteira=[],spawn=0;
-function novaGosma(f,fm){let r=Math.random(),k=r<.455?3:r<.755?4:r<.905?0:r<.975?1:r<.995?(Math.random()<.5?5:7):r<.9999?6:(Math.random()<.5?2:8);if(f!==undefined)k=f;const q=Math.random(),mt=fm!==undefined?fm:daEvento(q<.01?3:q<.05?2:q<.15?1:0),m=gosma(k,mt);m.position.set(0,0,-56);const t=texto(TIPOS[k][2]?'$'+TIPOS[k][2]*MUT[mt][1]:'GRÁTIS',mt?MUT[mt][2]:'#ffe14d');t.position.y=TIPOS[k][4]+1.95;t.scale.set(2.6,.65,1);m.add(t);m.userData.preco=t;S.add(m);esteira.push(m)}
+function novaGosma(f,fm){let r=Math.random(),k=r<.455?3:r<.755?4:r<.905?0:r<.975?1:r<.995?(Math.random()<.5?5:7):r<.9999?6:(Math.random()<.5?2:8);if(f!==undefined)k=f;const q=Math.random(),mt=fm!==undefined?fm:daEvento(q<.01?3:q<.05?2:q<.15?1:0),m=gosma(k,mt);m.position.set(0,0,-56);const t=texto(TIPOS[k][2]?'$'+TIPOS[k][2]*MUT[mt][1]:'GRÁTIS',mt?MUT[mt][2]:'#ffe14d');t.position.y=TIPOS[k][4]+(mt>=4?2.45:1.95);t.scale.set(2.6,.65,1);m.add(t);m.userData.preco=t;S.add(m);esteira.push(m)}
 
 function larga(o){ // devolve a gosma carregada ao dono
 const c=o.carga;if(!c)return;o.g.remove(c.m);guardar(c.de,c.m);o.carga=null}
@@ -441,18 +444,21 @@ for(const[x,y]of[[-.12,.12],[.14,.05],[0,-.08]])peca(new THREE.BoxGeometry(.05,.
 else{const c=new THREE.CylinderGeometry(.55,.55,.32,18,1,false,0,Math.PI);c.rotateX(Math.PI/2);c.rotateZ(Math.PI/2);peca(c,0xf2b63d,0,-.2,0);
 for(let n=0;n<7;n++){const a=(n+.5)/7*Math.PI;peca(new THREE.SphereGeometry(.13,8,6),[0x3fbf3a,0x8a4a22,0xe8343c][n%3],Math.cos(a)*.52,Math.sin(a)*.52-.2,0)}}
 protos[mt]=g}return protos[mt].clone()}
-function trocaMutacao(m,e){const n=gosma(m.userData.k,e),k=m.userData.k;n.position.copy(m.position);n.rotation.copy(m.rotation);desc.add(k);
-const b=esteira.indexOf(m);if(b>=0){const tag=texto(TIPOS[k][2]?'$'+TIPOS[k][2]*MUT[e][1]:'GRÁTIS',MUT[e][2]);tag.position.y=TIPOS[k][4]+1.95;tag.scale.set(2.6,.65,1);n.add(tag);n.userData.preco=tag;S.remove(m);S.add(n);esteira[b]=n;return}
+function trocaMutacao(m,e){const n=gosma(m.userData.k,e),k=m.userData.k;n.position.copy(m.position);n.rotation.copy(m.rotation);n.userData.rol=m.userData.rol;caindo.forEach(q=>{if(q.alvo===m)q.alvo=n});desc.add(k);
+const b=esteira.indexOf(m);if(b>=0){const tag=texto(TIPOS[k][2]?'$'+TIPOS[k][2]*MUT[e][1]:'GRÁTIS',MUT[e][2]);tag.position.y=TIPOS[k][4]+(e>=4?2.45:1.95);tag.scale.set(2.6,.65,1);n.add(tag);n.userData.preco=tag;S.remove(m);S.add(n);esteira[b]=n;return}
 const meu=bases[0],v=meu.slots.indexOf(m);if(v<0)return;n.userData.saldo=m.userData.saldo||0;n.userData.andando=false;
 if(m.userData.med>1){n.userData.med=m.userData.med;const c=new THREE.Group();box(.5,.16,.16,VD,0,0,0,c);box(.16,.5,.16,VD,0,0,0,c);c.position.y=TIPOS[k][4]+1.8;n.add(c)}
 S.remove(m);S.add(n);meu.slots[v]=n;desc.add(k+':'+e);diz(TIPOS[k][0]+' pegou a mutação '+MUT[e][0]+'!')}
-function chuvaFrutas(dt){const e=sorteia();tCai-=dt;tAlvo-=dt;
-if(e&&tCai<=0){tCai=.2;const f=fruta(e);f.position.set(Math.random()*36-18,14,Math.random()*52-26);S.add(f);caindo.push({f,chao:.3})}
-if(e&&tAlvo<=0){tAlvo=1.2;const l=[...esteira,...bases[0].slots.filter(m=>m&&!m.userData.andando)].filter(m=>MUT[m.userData.mt||0][1]<MUT[e][1]&&!caindo.some(q=>q.alvo===m));
-if(l.length){const alvo=l[Math.random()*l.length|0],f=fruta(e);f.position.set(alvo.position.x,alvo.position.y+11,alvo.position.z);S.add(f);caindo.push({f,alvo,e})}}
+const combina=(c,e)=>c===e||c===6?null:(c===4&&e===5)||(c===5&&e===4)?6:MUT[e][1]>MUT[c][1]?e:null;
+const CHANCE=.3;
+function chuvaFrutas(dt){const on=Object.keys(MUTEV).filter(i=>ligado(+i));tCai-=dt;tAlvo-=dt;
+if(on.length&&tCai<=0){tCai=.25;const f=fruta(MUTEV[on[Math.random()*on.length|0]]);f.position.set(Math.random()*36-18,14,Math.random()*52-26);S.add(f);caindo.push({f,chao:.3})}
+if(on.length&&tAlvo<=0){tAlvo=.5;const todos=[...esteira,...bases[0].slots.filter(m=>m&&!m.userData.andando)];
+for(const i of on){const e=MUTEV[i],ch=i+':'+ativos[i],m=todos.find(m=>!(m.userData.rol||{})[ch]&&combina(m.userData.mt||0,e)!==null);if(!m)continue;
+(m.userData.rol=m.userData.rol||{})[ch]=1;if(Math.random()>CHANCE)continue;const f=fruta(e);f.position.set(m.position.x,m.position.y+11,m.position.z);S.add(f);caindo.push({f,alvo:m,e})}}
 for(let i=caindo.length-1;i>=0;i--){const q=caindo[i],a=q.alvo;q.f.position.y-=9*dt;q.f.rotation.y+=4*dt;
 if(a){q.f.position.x=a.position.x;q.f.position.z=a.position.z}
-if(q.f.position.y<=(a?a.position.y+TIPOS[a.userData.k][4]:q.chao)){S.remove(q.f);caindo.splice(i,1);if(a&&MUT[a.userData.mt||0][1]<MUT[q.e][1])trocaMutacao(a,q.e)}}}
+if(q.f.position.y<=(a?a.position.y+TIPOS[a.userData.k][4]:q.chao)){S.remove(q.f);caindo.splice(i,1);if(a){const n=combina(a.userData.mt||0,q.e);if(n!==null)trocaMutacao(a,n)}}}}
 const fila=[];
 // estoque da farmácia
 const REPOE=300000,ciclo=()=>Math.floor(agoraSrv()/REPOE);
