@@ -114,10 +114,15 @@ button{position:fixed;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;back
 .carta em{display:block;font-style:normal;font-size:14px;color:#8dff3a}
 .carta.oculto img{filter:brightness(0);opacity:.6}
 #loja .foto{float:left;width:66px;height:66px;margin-right:10px;border-radius:50%;background:#e6ecf2}
+#srv{position:fixed;inset:0;z-index:2;overflow:auto;background:#0c120fee;padding:16px;touch-action:pan-y}
+#srv div{max-width:460px;margin:auto;color:#8dff3a;text-align:center}
+#srv button{position:static;display:block;width:100%;margin:8px 0;padding:14px;text-align:left;border-color:#8dff3a;touch-action:pan-y}
+#srv b{float:right}
+#srv .priv{opacity:.6;border-color:#ffd21f}
 </style></head><body><div id="loja"></div>
 <div id="din" class="t"></div><div id="msg" class="t"></div>
 <div id="evento"></div><button id="som">🔊</button><button id="visual">🎨</button><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
-<button id="correr">🏃<br>Correr</button><button id="pular">⬆<br>Pular</button><div id="joy"><div id="bola"></div></div>
+<button id="correr">🏃<br>Correr</button><button id="pular">⬆<br>Pular</button><div id="srv"></div><div id="joy"><div id="bola"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
@@ -505,7 +510,7 @@ return h+sec('👤 Conta',`<p class="id">Seu ID: ${user.uid}</p>`+bt('sair','','
 $('loja').addEventListener('click',e=>{const b=e.target.closest('[data-adm]');if(!b||!db)return;const a=b.dataset.adm,v=b.dataset.v,val=id=>$(id).value.trim();
 const ok=p=>p.then(()=>diz('Feito!')).catch(()=>diz('Sem permissão ou sem internet'));
 if(a==='entrar')firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>diz('Não deu para entrar'));
-if(a==='sair'){const r=meuRef();(r?r.remove():Promise.resolve()).finally(()=>firebase.auth().signOut())}
+if(a==='sair'){sai();srv=null;firebase.auth().signOut()}
 if(a==='dur'){dur=+v;abre()}
 if(a==='ev'){const ref=db.ref('jogo/eventos/'+v);ok(ligado(+v)?ref.remove():ref.set(agoraSrv()+dur*1000))}
 if(a==='todos')ok(db.ref('jogo/eventos').set(EV.map(()=>agoraSrv()+dur*1000)));
@@ -516,24 +521,42 @@ if(a==='tiramed')ok(db.ref('jogo/remedios/'+v).remove());
 if(a==='addmod'){const id=val('aU');if(!/^[A-Za-z0-9]{10,128}$/.test(id))return diz('ID inválido');ok(db.ref('admins/'+id).set(limpo(val('aM'))||'Moderador'))}
 if(a==='tiramod')ok(db.ref('admins/'+v).remove())});
 
-// ===== MULTIPLAYER (quem está no mapa) =====
-const outros={};let tRede=0,tVivo=0,ultimoEnvio='';
-const meuRef=()=>db&&user?db.ref('jogadores/'+user.uid):null;
-function tira(id){const o=outros[id];if(!o)return;S.remove(o.g);delete outros[id]}
-function recebe(s){const id=s.key,v=s.val();if(!v||(user&&id===user.uid))return;let o=outros[id];const lk=PARTES.map((q,i)=>q[1][(v.l||[])[i]]!==undefined?v.l[i]:0),ch=lk.join();
-if(!o||o.ch!==ch){tira(id);const g=boneco(0xffd21f,lk),t=texto(limpo(v.n||'Jogador'),'#ffd21f');t.position.y=3.3;t.scale.set(3,.75,1);g.add(t);g.position.set(+v.x||0,+v.y||0,+v.z||0);o=outros[id]={g,ch,leva:'',m:null}}
+// ===== SERVIDORES E MULTIPLAYER =====
+const outros={},MAX=8,NOMES=Array.from({length:10},(_,i)=>'Brasil '+(i+1));let tRede=0,tVivo=0,ultimoEnvio='',srv=null,minha=0,lotacao=Array(10).fill(null);
+const salaRef=()=>db.ref('servidores/s'+srv+'/jogadores'),meuRef=()=>db&&user&&srv!==null?salaRef().child(user.uid):null;
+const vivo=v=>v&&agoraSrv()-v.t<20000,primeiroNome=v=>limpo(v||'Jogador')||'Jogador';
+function tiraBase(o){if(!o.base)return;o.base.itens.forEach(m=>S.remove(m));S.remove(o.base.placa);bases[o.base.b].sinal.visible=true;o.base=null}
+function tira(id){const o=outros[id];if(!o)return;tiraBase(o);S.remove(o.g);delete outros[id]}
+function montaBase(o){const v=o.v,rel=minha^(v.b|0),lista=v.s||[],ch=rel+JSON.stringify(lista)+v.n;if(o.base&&o.base.ch===ch)return;tiraBase(o);if(!rel||rel>7||!vivo(v))return;
+const b=bases[rel],fx=b.x<0?-1:1,itens=[];
+for(let i=0;i<8;i++){const d=lista[i];if(!d||!TIPOS[d[0]])continue;const m=gosma(d[0],MUT[d[1]]?d[1]:0),q=vaga2(b,i);m.position.set(q.x,q.y+.26,q.z);m.rotation.y=Math.atan2(0,b.z-q.z);S.add(m);itens.push(m)}
+const pl=placa(['BASE DE',primeiroNome(v.n).toUpperCase()],b.x-fx*5-fx*.3,5.8,b.z,8,2.6,-fx*Math.PI/2);b.sinal.visible=false;o.base={ch,b:rel,itens,placa:pl}}
+function recebe(s){const id=s.key,v=s.val();if(!v||!user||id===user.uid)return;let o=outros[id];const lk=PARTES.map((q,i)=>q[1][(v.l||[])[i]]!==undefined?v.l[i]:0),ch=lk.join();
+if(!o||o.ch!==ch){tira(id);const g=boneco(0xffd21f,lk),t=texto(primeiroNome(v.n),'#ffd21f');t.position.y=3.3;t.scale.set(3,.75,1);g.add(t);o=outros[id]={g,ch,leva:'',m:null,base:null,novo:true}}
 o.v=v;const leva=TIPOS[v.k]?v.k+':'+(MUT[v.m]?v.m:0):'';
-if(leva!==o.leva){o.leva=leva;if(o.m)o.g.remove(o.m);o.m=null;if(leva){o.m=gosma(v.k,MUT[v.m]?v.m:0);o.m.remove(o.m.userData.t);o.m.position.set(0,2.5,0);o.g.add(o.m)}}}
-if(db){db.ref('jogadores').on('child_added',recebe);db.ref('jogadores').on('child_changed',recebe);db.ref('jogadores').on('child_removed',s=>tira(s.key));
-db.ref('.info/connected').on('value',()=>{ultimoEnvio=''});
-firebase.auth().onAuthStateChanged(u=>{if(u){tira(u.uid);ultimoEnvio=''}})}
+if(leva!==o.leva){o.leva=leva;if(o.m)o.g.remove(o.m);o.m=null;if(leva){o.m=gosma(v.k,MUT[v.m]?v.m:0);o.m.remove(o.m.userData.t);o.m.position.set(0,2.5,0);o.g.add(o.m)}}
+montaBase(o)}
+function sai(){const r=meuRef();if(r){r.onDisconnect().cancel();r.remove().catch(()=>{})}if(db&&srv!==null)salaRef().off();Object.keys(outros).forEach(tira);ultimoEnvio=''}
+function entra(n){if(!db||!user)return diz('Entre com o Google primeiro');sai();srv=n;
+salaRef().once('value').then(s=>{const usadas=[];s.forEach(x=>{if(x.key!==user.uid&&vivo(x.val()))usadas.push(x.val().b)});
+if(usadas.length>=MAX){srv=null;return diz('Esse servidor está cheio')}
+minha=[0,1,2,3,4,5,6,7].find(b=>!usadas.includes(b))??0;const r=salaRef();r.on('child_added',recebe);r.on('child_changed',recebe);r.on('child_removed',x=>tira(x.key));
+$('srv').style.display='none';diz('Você entrou no '+NOMES[n])}).catch(()=>{srv=null;diz('Não deu para entrar. Confira as regras do Firebase')})}
+function conta(){if(!db)return;NOMES.forEach((_,n)=>db.ref('servidores/s'+n+'/jogadores').once('value').then(s=>{let q=0;s.forEach(x=>{if(vivo(x.val()))q++});lotacao[n]=q;telaSrv()}).catch(()=>{}))}
+function telaSrv(){$('srv').innerHTML='<div><h2>🌐 Servidores</h2>'+(user?'':'<button data-s="g">🔐 Entrar com Google</button>')+NOMES.map((n,i)=>`<button data-s="${i}">${n}<b>${lotacao[i]===null?'…':lotacao[i]}/${MAX}</b></button>`).join('')+'<button class="priv" data-s="p">🔒 Servidor privado: R$ 2<b>Em breve</b></button><button data-s="a">🔄 Atualizar lista</button><button data-s="x">Jogar sozinho</button></div>'}
+$('srv').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const a=b.dataset.s;
+if(a==='g'){if(db)firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>diz('Não deu para entrar'))}
+else if(a==='p')diz('Servidor privado: em breve');else if(a==='a')conta();else if(a==='x')$('srv').style.display='none';else entra(+a)};
+telaSrv();
+if(db){firebase.auth().onAuthStateChanged(()=>{telaSrv();conta()});db.ref('.info/connected').on('value',()=>{ultimoEnvio=''})}
 document.addEventListener('visibilitychange',()=>{const r=meuRef();if(r&&document.hidden){r.remove().catch(()=>{});ultimoEnvio=''}});
-function rede(dt){if(!db)return;
-for(const id in outros){const o=outros[id],v=o.v,g=o.g,p=g.position,dx=v.x-p.x,dz=v.z-p.z,f=Math.min(1,dt*10),longe=Math.hypot(dx,dz)>8;
-g.visible=agoraSrv()-v.t<20000;p.x+=dx*(longe?1:f);p.z+=dz*(longe?1:f);p.y+=(v.y-p.y)*(longe?1:f);g.rotation.y=+v.r||0;passo(g,Math.hypot(dx,dz)>.15);
-if(o.m)[2,3].forEach(i=>{g.userData.m[i].rotation.x=-2.9})}
-tRede+=dt;tVivo+=dt;const r=meuRef();if(!r||document.hidden||tRede<.12)return;tRede=0;
-const n2=v=>Math.round(v*100)/100,d={n:limpo((user.displayName||'Jogador').split(' ')[0])||'Jogador',x:n2(eu.position.x),y:n2(eu.position.y+alt),z:n2(eu.position.z),r:n2(eu.rotation.y),l:look,k:carga?carga.m.userData.k:-1,m:carga?carga.m.userData.mt||0:0},txt=JSON.stringify(d);
+function rede(dt){if(!db||srv===null)return;
+for(const id in outros){const o=outros[id],v=o.v,g=o.g,p=g.position,rel=minha^(v.b|0),fx=rel&1?-1:1,fz=rel&2?-1:1,B=bases[rel&7],casa=Math.abs(v.x+13)<5.2&&Math.abs(v.z-14)<5.2,x=casa?B.x+fx*(v.x+13):v.x*fx,z=casa?B.z+fz*(v.z-14):v.z*fz,dx=x-p.x,dz=z-p.z,longe=o.novo||Math.hypot(dx,dz)>8,f=longe?1:Math.min(1,dt*10);o.novo=false;
+g.visible=vivo(v);if(!g.visible)tiraBase(o);p.x+=dx*f;p.z+=dz*f;p.y+=(v.y-p.y)*f;g.rotation.y=fz<0?Math.PI-fx*v.r:fx*v.r;passo(g,Math.hypot(dx,dz)>.15);
+if(o.m)[2,3].forEach(i=>{g.userData.m[i].rotation.x=-2.9});
+if(vivo(v)&&v.b===minha&&id<user?.uid){const usadas=Object.values(outros).map(q=>q.v.b),livre=[0,1,2,3,4,5,6,7].find(b=>!usadas.includes(b));if(livre!==undefined){minha=livre;Object.values(outros).forEach(montaBase)}}}
+tRede+=dt;tVivo+=dt;const r=meuRef();if(!r||document.hidden||tRede<.2)return;tRede=0;
+const n2=v=>Math.round(v*100)/100,d={n:primeiroNome((user.displayName||'').split(' ')[0]),b:minha,x:n2(eu.position.x),y:n2(eu.position.y+alt),z:n2(eu.position.z),r:n2(eu.rotation.y),l:look,k:carga?carga.m.userData.k:-1,m:carga?carga.m.userData.mt||0:0,s:bases[0].slots.slice(0,8).map(m=>m&&!m.userData.andando?[m.userData.k,m.userData.mt||0]:0)},txt=JSON.stringify(d);
 if(txt===ultimoEnvio&&tVivo<5)return;if(!ultimoEnvio)r.onDisconnect().remove();ultimoEnvio=txt;tVivo=0;r.set({...d,t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})}
 
 // ===== TOPS GLOBAIS =====
