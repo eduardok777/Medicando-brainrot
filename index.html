@@ -116,7 +116,7 @@ function box(w,h,d,c,x,y,z,p=S){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h
 box(44,1,116,0x55cc22,0,-.5,0);box(4,.05,116,0xa98266,0,.02,0);
 for(const x of[-22,22])box(1,2,116,0xb5654a,x,1,0);
 for(const z of[-58,58])box(44,2,1,0xb5654a,0,1,z);
-for(let z=-55;z<58;z+=6)for(const x of[-20,20]){tubo3(.22,.3,1,0x6b4423,x,.5,z,S);[[1.25,1.5,1.4,0x1d9e2e],[1,1.35,2.2,0x25b83a],[.7,1.2,3,0x2fd148]].forEach(([r,h,y,c])=>tubo3(0,r,h,c,x,y,z,S))}
+for(let z=-55;z<58;z+=6)for(const x of[-20,20])if(x>0||Math.abs(z)>9){tubo3(.22,.3,1,0x6b4423,x,.5,z,S);[[1.25,1.5,1.4,0x1d9e2e],[1,1.35,2.2,0x25b83a],[.7,1.2,3,0x2fd148]].forEach(([r,h,y,c])=>tubo3(0,r,h,c,x,y,z,S))}
 
 function texto(t,cor='#fff'){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='700 34px Fredoka,system-ui';g.textAlign='center';g.lineWidth=7;g.strokeStyle='#172033';g.strokeText(t,128,44);g.fillStyle=cor;g.fillText(t,128,44);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(4,1,1);return s}
 
@@ -483,6 +483,24 @@ if(a==='tiramed')ok(db.ref('jogo/remedios/'+v).remove());
 if(a==='addmod'){const id=val('aU');if(!/^[A-Za-z0-9]{10,128}$/.test(id))return diz('ID inválido');ok(db.ref('admins/'+id).set(limpo(val('aM'))||'Moderador'))}
 if(a==='tiramod')ok(db.ref('admins/'+v).remove())});
 
+// ===== TOPS GLOBAIS =====
+let rendaTop=0,tempo=0;
+try{tempo=+localStorage.getItem('medicando-tempo')||0}catch(e){}
+function enviaTop(){if(!db||!user)return;db.ref('ranking/'+user.uid).set({nome:limpo((user.displayName||'Jogador').split(' ')[0])||'Jogador',renda:rendaTop,tempo}).catch(()=>{})}
+const horas=s=>Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'min';
+function placar(z,titulo,campo,formata){const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d'),tex=new THREE.CanvasTexture(c);
+const desenha=(l,aviso)=>{g.fillStyle='#10151a';g.fillRect(0,0,512,512);g.strokeStyle='#ffd21f';g.lineWidth=12;g.strokeRect(6,6,500,500);g.textBaseline='middle';g.textAlign='center';
+g.fillStyle='#ffd21f';g.font='700 38px Fredoka,system-ui';g.fillText('🏆 TOP GLOBAL',256,44);g.fillStyle='#8dff3a';g.font='700 30px Fredoka,system-ui';g.fillText(titulo,256,88);g.font='700 27px Fredoka,system-ui';
+if(!l.length){g.fillStyle='#fff';g.fillText(aviso,256,290)}
+l.forEach((r,i)=>{const y=136+i*37;g.fillStyle=['#ffd21f','#dfe6ee','#e8a15a'][i]||'#fff';g.textAlign='left';g.fillText((i+1)+'º '+String(r.nome||'').slice(0,14),28,y);g.textAlign='right';g.fillText(formata(+r[campo]||0),484,y)});tex.needsUpdate=true};
+desenha([],'Ninguém ainda');
+const m=new THREE.Mesh(new THREE.PlaneGeometry(7.6,7.6),new THREE.MeshBasicMaterial({map:tex}));m.position.set(-21.2,5,z);m.rotation.y=Math.PI/2;S.add(m);box(.25,7.9,7.9,0x232b33,-21.4,5,z);
+if(db)db.ref('ranking').orderByChild(campo).limitToLast(10).on('value',s=>{const l=[];s.forEach(x=>{l.push(x.val())});desenha(l.reverse(),'Ninguém ainda')},()=>desenha([],'Placar indisponível'))}
+placar(4.2,'Dinheiro por segundo','renda',v=>'$'+v.toLocaleString('pt-BR',{notation:'compact',maximumFractionDigits:2})+'/s');
+placar(-4.2,'Tempo no jogo','tempo',horas);
+setInterval(()=>{if(document.hidden)return;tempo++;try{localStorage.setItem('medicando-tempo',tempo)}catch(e){}if(tempo%30===0)enviaTop()},1000);
+if(db)firebase.auth().onAuthStateChanged(u=>{if(u)db.ref('ranking/'+u.uid).once('value').then(s=>{tempo=Math.max(tempo,+(s.val()||{}).tempo||0);enviaTop()}).catch(()=>{})});
+
 diz('Chegue perto de um brainrot da esteira para comprar');
 const CHAVE='medicando-save-v1';let podeSalvar=true;
 function salva(){if(!podeSalvar)return;const meu=bases[0],l=[...meu.slots,capsula,carga&&carga.de===meu?carga.m:null,...bots.map(o=>o.carga&&o.carga.de===meu?o.carga.m:null),...espera.filter(e=>e[0]===meu).map(e=>e[1])].filter(Boolean);
@@ -538,6 +556,7 @@ const r=TIPOS[m.userData.k][3]*(m.userData.med||1)*bonus()*(ligado(0)?5:1),v=vag
 if((P.y>-5&&Math.abs(P.y-v.y)<1&&Math.abs(P.x-v.px)<.8&&Math.abs(P.z-v.pz)<.7)&&m.userData.saldo>=1){const q=Math.floor(m.userData.saldo);grana+=q;m.userData.saldo-=q;if(performance.now()-ultSom>400){ultSom=performance.now();som('coletar')}if(q>r)diz('+$'+q.toLocaleString('pt-BR'))}
 s.visible=true;escreve(s,'$'+Math.floor(m.userData.saldo).toLocaleString('pt-BR'));caixa+=m.userData.saldo});
 const $$=v=>'$'+Math.floor(v).toLocaleString('pt-BR',{notation:'compact',maximumFractionDigits:2});
+rendaTop=Math.floor(renda/(ligado(0)?5:1));
 $('din').innerHTML=`<div class="saldo"><i>💵</i>${$$(grana)}</div><small><em>+${$$(renda)}/s</em><em>x${bonus().toLocaleString('pt-BR')}</em></small><small>🧠 ${meu.slots.filter(m=>m).length}/${meu.slots.length} • coletar ${$$(caixa)}</small>`;
 const dentro=Math.abs(P.x-meu.x)<5.2&&Math.abs(P.z-meu.z)<5.2&&P.y>-5,meuAndar=andarEu();
 andares.forEach((g,a)=>g.visible=!dentro||a<=meuAndar);
