@@ -295,10 +295,10 @@ function bola3(r,c,x,y,z,p,sx=1,sy=1,sz=1){const m=new THREE.Mesh(new THREE.Sphe
 function tubo3(a,b,h,c,x,y,z,p){const m=new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,16),new THREE.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);p.add(m);return m}
 const PARTES=[['Pele',[0xffd9b3,0xf1bd8f,0xc68642,0x8d5524,0x5c3317]],['Cabelo',[0x4a2c17,0x111111,0xe8c35a,0xb83b1e,0x2b7fff,0xff5fa8]],['Jaleco',[0xf6f8fa,0x222831,0x2b7fff,0xe8384f,0x1fb85a,0x7b3cff]],['Calça',[0x2b3a5c,0x111111,0x6b4423,0x8a93a0,0xe8384f]],['Chapéu',['Nenhum','Boné','Touca','Coroa']]];
 let look=[1,0,0,0,0];try{const s=JSON.parse(localStorage.getItem('medicando-visual'));if(Array.isArray(s))look=PARTES.map((q,i)=>q[1][s[i]]!==undefined?s[i]:look[i])}catch(e){}
-function boneco(cor){const g=new THREE.Group(),corpo=new THREE.Group(),[PELE,CAB,JAL,CAL]=look.slice(0,4).map((v,i)=>PARTES[i][1][v]);g.add(corpo);
-if(look[4]===1){tubo3(.3,.33,.2,0xe8384f,0,2.36,-.02,corpo);box(.38,.05,.28,0xe8384f,0,2.3,.34,corpo)}
-if(look[4]===2){bola3(.34,0x1fb85a,0,2.3,-.03,corpo,1,.65,1);bola3(.09,0xffffff,0,2.54,-.03,corpo)}
-if(look[4]===3){tubo3(.27,.23,.18,0xffd21f,0,2.44,0,corpo);for(const x of[-.17,0,.17])box(.08,.2,.08,0xffd21f,x,2.57,.12,corpo)}
+function boneco(cor,lk=look){const g=new THREE.Group(),corpo=new THREE.Group(),[PELE,CAB,JAL,CAL]=lk.slice(0,4).map((v,i)=>PARTES[i][1][v]);g.add(corpo);
+if(lk[4]===1){tubo3(.3,.33,.2,0xe8384f,0,2.36,-.02,corpo);box(.38,.05,.28,0xe8384f,0,2.3,.34,corpo)}
+if(lk[4]===2){bola3(.34,0x1fb85a,0,2.3,-.03,corpo,1,.65,1);bola3(.09,0xffffff,0,2.54,-.03,corpo)}
+if(lk[4]===3){tubo3(.27,.23,.18,0xffd21f,0,2.44,0,corpo);for(const x of[-.17,0,.17])box(.08,.2,.08,0xffd21f,x,2.57,.12,corpo)}
 tubo3(.3,.38,.85,JAL,0,1.2,0,corpo).scale.z=.7;bola3(.31,JAL,0,1.6,0,corpo,1.15,.55,.72);tubo3(.07,.11,.55,cor,0,1.33,.215,corpo).scale.z=.35;bola3(.32,CAL,0,.8,0,corpo,1,.55,.7);bola3(.3,0x1fb85a,0,1.3,-.28,corpo,.9,1.1,.55);
 tubo3(.11,.12,.18,PELE,0,1.72,0,corpo);bola3(.3,PELE,0,2.02,0,corpo,.95,1.08,.95);bola3(.32,CAB,0,2.11,-.05,corpo,1.02,.95,1);bola3(.17,CAB,-.1,2.3,.17,corpo,1.4,.55,.8);
 for(const x of[-.1,.1]){bola3(.055,0xffffff,x,2.04,.26,corpo,1,.85,.5);bola3(.028,0x2a1a10,x,2.04,.29,corpo);bola3(.06,CAB,x,2.12,.27,corpo,1.1,.2,.4)}
@@ -505,7 +505,7 @@ return h+sec('👤 Conta',`<p class="id">Seu ID: ${user.uid}</p>`+bt('sair','','
 $('loja').addEventListener('click',e=>{const b=e.target.closest('[data-adm]');if(!b||!db)return;const a=b.dataset.adm,v=b.dataset.v,val=id=>$(id).value.trim();
 const ok=p=>p.then(()=>diz('Feito!')).catch(()=>diz('Sem permissão ou sem internet'));
 if(a==='entrar')firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>diz('Não deu para entrar'));
-if(a==='sair')firebase.auth().signOut();
+if(a==='sair'){const r=meuRef();(r?r.remove():Promise.resolve()).finally(()=>firebase.auth().signOut())}
 if(a==='dur'){dur=+v;abre()}
 if(a==='ev'){const ref=db.ref('jogo/eventos/'+v);ok(ligado(+v)?ref.remove():ref.set(agoraSrv()+dur*1000))}
 if(a==='todos')ok(db.ref('jogo/eventos').set(EV.map(()=>agoraSrv()+dur*1000)));
@@ -515,6 +515,26 @@ if(a==='med'){const nome=limpo(val('aN')),x=+val('aX'),preco=+val('aP');if(!nome
 if(a==='tiramed')ok(db.ref('jogo/remedios/'+v).remove());
 if(a==='addmod'){const id=val('aU');if(!/^[A-Za-z0-9]{10,128}$/.test(id))return diz('ID inválido');ok(db.ref('admins/'+id).set(limpo(val('aM'))||'Moderador'))}
 if(a==='tiramod')ok(db.ref('admins/'+v).remove())});
+
+// ===== MULTIPLAYER (quem está no mapa) =====
+const outros={};let tRede=0,tVivo=0,ultimoEnvio='';
+const meuRef=()=>db&&user?db.ref('jogadores/'+user.uid):null;
+function tira(id){const o=outros[id];if(!o)return;S.remove(o.g);delete outros[id]}
+function recebe(s){const id=s.key,v=s.val();if(!v||(user&&id===user.uid))return;let o=outros[id];const lk=PARTES.map((q,i)=>q[1][(v.l||[])[i]]!==undefined?v.l[i]:0),ch=lk.join();
+if(!o||o.ch!==ch){tira(id);const g=boneco(0xffd21f,lk),t=texto(limpo(v.n||'Jogador'),'#ffd21f');t.position.y=3.3;t.scale.set(3,.75,1);g.add(t);g.position.set(+v.x||0,+v.y||0,+v.z||0);o=outros[id]={g,ch,leva:'',m:null}}
+o.v=v;const leva=TIPOS[v.k]?v.k+':'+(MUT[v.m]?v.m:0):'';
+if(leva!==o.leva){o.leva=leva;if(o.m)o.g.remove(o.m);o.m=null;if(leva){o.m=gosma(v.k,MUT[v.m]?v.m:0);o.m.remove(o.m.userData.t);o.m.position.set(0,2.5,0);o.g.add(o.m)}}}
+if(db){db.ref('jogadores').on('child_added',recebe);db.ref('jogadores').on('child_changed',recebe);db.ref('jogadores').on('child_removed',s=>tira(s.key));
+db.ref('.info/connected').on('value',()=>{ultimoEnvio=''});
+firebase.auth().onAuthStateChanged(u=>{if(u){tira(u.uid);ultimoEnvio=''}})}
+document.addEventListener('visibilitychange',()=>{const r=meuRef();if(r&&document.hidden){r.remove().catch(()=>{});ultimoEnvio=''}});
+function rede(dt){if(!db)return;
+for(const id in outros){const o=outros[id],v=o.v,g=o.g,p=g.position,dx=v.x-p.x,dz=v.z-p.z,f=Math.min(1,dt*10),longe=Math.hypot(dx,dz)>8;
+g.visible=agoraSrv()-v.t<20000;p.x+=dx*(longe?1:f);p.z+=dz*(longe?1:f);p.y+=(v.y-p.y)*(longe?1:f);g.rotation.y=+v.r||0;passo(g,Math.hypot(dx,dz)>.15);
+if(o.m)[2,3].forEach(i=>{g.userData.m[i].rotation.x=-2.9})}
+tRede+=dt;tVivo+=dt;const r=meuRef();if(!r||document.hidden||tRede<.12)return;tRede=0;
+const n2=v=>Math.round(v*100)/100,d={n:limpo((user.displayName||'Jogador').split(' ')[0])||'Jogador',x:n2(eu.position.x),y:n2(eu.position.y+alt),z:n2(eu.position.z),r:n2(eu.rotation.y),l:look,k:carga?carga.m.userData.k:-1,m:carga?carga.m.userData.mt||0:0},txt=JSON.stringify(d);
+if(txt===ultimoEnvio&&tVivo<5)return;if(!ultimoEnvio)r.onDisconnect().remove();ultimoEnvio=txt;tVivo=0;r.set({...d,t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})}
 
 // ===== TOPS GLOBAIS =====
 let rendaTop=0,tempo=0;
@@ -620,6 +640,7 @@ if(primeira){const x=eu.position.x,z=eu.position.z,y=py+2.05,h=Math.cos(pitch);C
 C.updateMatrixWorld();const tela=ancora.clone().project(C),atras=tela.z>1;
 const tx=atras?innerWidth/2:Math.max(100,Math.min(innerWidth-100,(tela.x+1)/2*innerWidth)),ty=atras?innerHeight*.55:Math.max(230,Math.min(innerHeight-210,(1-tela.y)/2*innerHeight));
 $('pegar').style.left=$('aplicar').style.left=tx+'px';$('pegar').style.top=ty+'px';$('aplicar').style.top=ty+($('pegar').style.display==='block'?86:0)+'px';
+rede(dt);
 vp-=22*dt;alt=Math.max(0,alt+vp*dt);eu.position.y+=alt;R.render(S,C);eu.position.y-=alt;requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script></body></html>
