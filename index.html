@@ -535,9 +535,9 @@ const combina=(c,e)=>c===e||c===6?null:(c===4&&e===5)||(c===5&&e===4)?6:MUT[e][1
 const CHANCE=.3;
 function chuvaFrutas(dt){const on=Object.keys(MUTEV).filter(i=>ligado(+i));tCai-=dt;tAlvo-=dt;
 if(on.length&&tCai<=0){tCai=.25;const f=fruta(MUTEV[on[Math.random()*on.length|0]]);f.position.set(Math.random()*36-18,14,Math.random()*52-26);S.add(f);caindo.push({f,chao:.3})}
-if(on.length&&tAlvo<=0){tAlvo=.5;const todos=[...esteira,...bases[0].slots.filter(m=>m&&!m.userData.andando)];
+if(on.length&&tAlvo<=0){tAlvo=.5;const todos=[...esteira,...bases[0].slots.filter(m=>m&&!m.userData.andando)].sort((a,b)=>!!b.userData.admin-!!a.userData.admin);
 for(const i of on){const e=MUTEV[i],ch=i+':'+ativos[i],m=todos.find(m=>!(m.userData.rol||{})[ch]&&combina(m.userData.mt||0,e)!==null);if(!m)continue;
-(m.userData.rol=m.userData.rol||{})[ch]=1;if(Math.random()>CHANCE)continue;const f=fruta(e);f.position.set(m.position.x,m.position.y+11,m.position.z);S.add(f);caindo.push({f,alvo:m,e})}}
+(m.userData.rol=m.userData.rol||{})[ch]=1;if(Math.random()>(m.userData.admin?.5:CHANCE))continue;const f=fruta(e);f.position.set(m.position.x,m.position.y+11,m.position.z);S.add(f);caindo.push({f,alvo:m,e})}}
 for(let i=caindo.length-1;i>=0;i--){const q=caindo[i],a=q.alvo;q.f.position.y-=9*dt;q.f.rotation.y+=4*dt;
 if(a){q.f.position.x=a.position.x;q.f.position.z=a.position.z}
 if(q.f.position.y<=(a?a.position.y+TIPOS[a.userData.k][4]:q.chao)){S.remove(q.f);caindo.splice(i,1);if(a){const n=combina(a.userData.mt||0,q.e);if(n!==null)trocaMutacao(a,n)}}}}
@@ -801,7 +801,7 @@ chuvaFrutas(dt);if(perto===LI&&cicloVisto!==ciclo()){cicloVisto=ciclo();abre()}
 const on=lista();
 
 $('evento').style.display=on.length?'block':'none';if(on.length){const s=Math.ceil((Math.max(...on.map(i=>ativos[i]))-agoraSrv())/1000);$('evento').textContent=(on.length===1?EV[on[0]]:'🔥 '+on.map(i=>EV[i].split(' ')[0]).join(' ')+' '+on.length+' eventos')+' • '+s+'s'}
-if((spawn-=dt)<0){spawn=4.5;if(fila.length)novaGosma(...fila.shift());else novaGosma()}
+if((spawn-=dt)<0){spawn=4.5;if(fila.length){novaGosma(...fila.shift());esteira[esteira.length-1].userData.admin=true}else novaGosma()}
 esteira=esteira.filter(m=>{m.position.z+=2.5*dt;
 if(m.position.z>57){S.remove(m);return false}return true});
 
