@@ -67,6 +67,7 @@ button{position:fixed;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;back
 #loja.vend em{clear:both;display:block;margin-top:10px;padding:9px;text-align:center;font-style:normal;color:#fff;border-radius:12px;background:#1f9d2e;box-shadow:0 4px 0 #11631c}
 #bola{position:absolute;left:32px;top:32px;width:46px;height:46px;border-radius:50%;background:#fff}
 #msg{z-index:3}
+#som{right:10px;top:calc(44px + env(safe-area-inset-top,0px));width:42px;height:42px;padding:0}
 #loja{position:fixed;z-index:2;display:none;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(96vw,580px);max-height:82%;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:0 12px 12px;border-radius:20px;background:#10151a;border:3px solid #8dff3a;color:#fff;touch-action:pan-y}
 #loja h2{position:sticky;top:0;margin:0 -12px 8px;padding:14px 12px 10px;font-size:22px;background:#10151a;color:#8dff3a}
 #loja p{margin:6px 0}
@@ -77,7 +78,7 @@ button{position:fixed;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;back
 #loja input,#loja select{width:100%;box-sizing:border-box;margin:4px 0;padding:10px;font:500 16px Fredoka,system-ui;border-radius:10px;border:0;user-select:text;-webkit-user-select:text}
 </style></head><body><div id="loja"></div>
 <div id="din" class="t"></div><div id="msg" class="t"></div>
-<div id="evento"></div><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
+<div id="evento"></div><button id="som">🔊</button><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
 <button id="correr">🏃<br>Correr</button><button id="pular">⬆<br>Pular</button><div id="joy"><div id="bola"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
@@ -151,7 +152,7 @@ b.sinal=placa(i?['BASE VAZIA']:['💊 '+n+' 💉','MEDICANDO'],frente-fx*.3,5.8,
 for(let k=0;k<8;k++){const v=vaga2(b,k);box(1.7,.12,1.7,0x6f778a,v.x,.16,v.z);box(1.4,.04,1.4,ESC,v.x,.24,v.z);neon(1.2,.08,1,v.px,.16,v.pz)}
 return b});
 function vaga(b){return b.slots.indexOf(null)}
-function guardar(b,m){const i=vaga(b),v=vaga2(b,i);b.slots[i]=m;m.userData.andando=false;m.visible=true;m.userData.t.visible=true;m.position.set(v.x,v.y+.26,v.z);m.rotation.y=Math.atan2(0,b.z-v.z);S.add(m)}
+function guardar(b,m){if(vaga(b)<0){S.remove(m);espera.push([b,m]);return}const i=vaga(b),v=vaga2(b,i);b.slots[i]=m;m.userData.andando=false;m.visible=true;m.userData.t.visible=true;m.position.set(v.x,v.y+.26,v.z);m.rotation.y=Math.atan2(0,b.z-v.z);S.add(m)}
 function enviar(b,m){const i=vaga(b),v=vaga2(b,i);b.slots[i]=m;m.userData.andando=true;m.userData.y=0;m.userData.rota=[[b.x<0?-7:7,b.z]];if(v.y)m.userData.rota.push([EX,EZ,v.y]);m.userData.rota.push([v.x,b.z],[v.x,v.z])}
 function caminha(b,m,dt){const[x,z,sobe]=m.userData.rota[0],dx=x-m.position.x,dz=z-m.position.z,d=Math.hypot(dx,dz),p=4*dt;
 m.position.y=m.userData.y+Math.abs(Math.sin(performance.now()/110))*.3;
@@ -162,11 +163,11 @@ const ancora=new THREE.Vector3();
 let alvoCompra=null,capsula=null,sel=null,acao=null,invAntes='';
 $('pegar').onclick=()=>{if(acao)acao()};
 $('inv').onclick=e=>{const b=e.target.closest('[data-i]');if(b)sel=+b.dataset.i};
-$('aplicar').onclick=()=>{const m=capsula;if(!m||!tem[sel])return;const x=MEDS[sel][2];if(x<=(m.userData.med||1))return diz('Esse brinholt já tem um remédio igual ou mais forte');tem[sel]--;m.userData.med=x;const cruz=new THREE.Group();box(.5,.16,.16,VD,0,0,0,cruz);box(.16,.5,.16,VD,0,0,0,cruz);cruz.position.y=TIPOS[m.userData.k][4]+1.3;m.add(cruz);diz('Medicado! Rende '+num(x)+'x. Agora leve de volta')};
+$('aplicar').onclick=()=>{const m=capsula;if(!m||!tem[sel])return;const x=MEDS[sel][2];if(x<=(m.userData.med||1))return diz('Esse brinholt já tem um remédio igual ou mais forte');tem[sel]--;m.userData.med=x;som('medicar');const cruz=new THREE.Group();box(.5,.16,.16,VD,0,0,0,cruz);box(.16,.5,.16,VD,0,0,0,cruz);cruz.position.y=TIPOS[m.userData.k][4]+1.3;m.add(cruz);diz('Medicado! Rende '+num(x)+'x. Agora leve de volta')};
 function naMao(m){m.position.set(0,2.2,0);m.rotation.y=0;m.visible=true;m.userData.t.visible=true;eu.add(m);carga={m,de:bases[0]}}
 $('comprar').onclick=()=>{const m=alvoCompra;if(!m||!esteira.includes(m))return;const p=Math.round(TIPOS[m.userData.k][2]*(ev===2?.5:1));
 if(vaga(bases[0])<0)return diz('Laboratório cheio. Renasça para ter mais slots');if(grana<p)return diz('Falta dinheiro: $'+p.toLocaleString('pt-BR'));
-grana-=p;m.remove(m.userData.preco);esteira=esteira.filter(e=>e!==m);desc.add(m.userData.k);enviar(bases[0],m);diz(TIPOS[m.userData.k][0]+' está indo para a sua base')};
+grana-=p;m.remove(m.userData.preco);esteira=esteira.filter(e=>e!==m);desc.add(m.userData.k);som('comprar');enviar(bases[0],m);diz(TIPOS[m.userData.k][0]+' está indo para a sua base')};
 const andarEu=()=>Math.max(0,Math.round(eu.position.y/H));
 $('sobe').onclick=()=>{if(andarEu()<maxAndar())eu.position.y=(andarEu()+1)*H};
 $('desce').onclick=()=>{if(andarEu()>0)eu.position.y=(andarEu()-1)*H};
@@ -200,8 +201,16 @@ const sobe=texto('↑ Subir ↑','#8dff3a');sobe.position.set(PX,Y+3,PZ);S.add(s
 let noPortal=false,tubo=null,tTubo=0;
 const eu=boneco(bases[0].cor);eu.position.set(-6,0,14);
 let grana=100,renasc=0,carga=null,golpe=0,aviso=0;
-const bots=[];
+const bots=[],espera=[];
+let pend={};
 
+let ac=null,mudo=false,ultSom=0;
+try{mudo=localStorage.getItem('medicando-mudo')==='1'}catch(e){}
+const NOTAS={comprar:[440,660],coletar:[880,1320],taco:[140,90],vender:[660,880,990],medicar:[520,780,1040],renascer:[392,523,659,784],alerta:[300,220,300]};
+function som(n){if(mudo||!ac)return;const t=ac.currentTime;NOTAS[n].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),q=t+i*.08;o.type=n==='taco'||n==='alerta'?'square':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,q);g.gain.exponentialRampToValueAtTime(.001,q+.12);o.connect(g).connect(ac.destination);o.start(q);o.stop(q+.13)})}
+for(const ev2 of['pointerdown','keydown'])addEventListener(ev2,()=>{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=ac||new A();if(ac.state==='suspended')ac.resume()},true);
+$('som').textContent=mudo?'🔇':'🔊';
+$('som').onclick=()=>{mudo=!mudo;$('som').textContent=mudo?'🔇':'🔊';try{localStorage.setItem('medicando-mudo',mudo?'1':'0')}catch(e){}};
 function diz(t){$('msg').textContent=t;aviso=3}
 let esteira=[],spawn=0;
 function novaGosma(f){let r=Math.random(),k=r<.35?0:r<.62?1:r<.8?2:r<.91?3:r<.975?4:5;if(ev===1)k=3+(Math.random()*3|0);if(f!==undefined)k=f;const m=gosma(k);m.position.set(0,0,-28);const t=texto('$'+TIPOS[k][2],'#ffe14d');t.position.y=TIPOS[k][4]+1.3;t.scale.set(2.6,.65,1);m.add(t);m.userData.preco=t;S.add(m);esteira.push(m)}
@@ -220,7 +229,7 @@ joy.onpointermove=e=>{if(e.pointerId===pid)mexe(e)};
 const solta=e=>{if(e&&e.pointerId!==undefined&&e.pointerId!==pid)return;pid=null;jx=jy=0;bola.style.transform=''};
 addEventListener('pointerup',solta);addEventListener('pointercancel',solta);addEventListener('blur',()=>solta());
 const K={};addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;K[e.code]=1;if(e.code==='Space'){e.preventDefault();pula()}});addEventListener('keyup',e=>K[e.code]=0);
-function bate(){if(golpe>0)return;golpe=.6;const taco=box(.2,.2,2,0xd9a866,.6,1.1,1,eu);setTimeout(()=>eu.remove(taco),200);
+function bate(){if(golpe>0)return;golpe=.6;som('taco');const taco=box(.2,.2,2,0xd9a866,.6,1.1,1,eu);setTimeout(()=>eu.remove(taco),200);
 for(const o of bots)if(o.g.position.distanceTo(eu.position)<3){o.tonto=3;if(o.carga&&o.carga.de===bases[0])diz('Recuperou sua gosma!');larga(o);o.alvo=null}}
 $('taco').onpointerdown=bate;
 let alt=0,vp=0,correndo=false;$('correr').onpointerdown=e=>{correndo=!correndo;e.currentTarget.classList.toggle('on',correndo)};const pula=()=>{if(alt<=0)vp=7};$('pular').onpointerdown=pula;
@@ -242,7 +251,7 @@ function comeca(){ev=ultimo=(ultimo+1)%EV.length;evT=40;diz('Começou um evento!
 const up=[0,0,0],desc=new Set();
 const UP=[['👟 Tênis turbo','Ande mais rápido','R$ 4,90'],['🧲 Coletor automático','O dinheiro vem sozinho','R$ 9,90'],['💰 Dinheiro em dobro','Seus brinholts rendem 2x','R$ 19,90']];
 function telaMenu(){let h='<button class="x" data-a="x">Fechar</button>';
-if(menu==='l'){h+='<h2>🛒 Loja</h2>';UP.forEach(([n,d,pr],i)=>h+=`<button data-a="u${i}"><b>${pr}</b>${n}<small>${d}</small></button>`);h+='<p>Compras com dinheiro real ainda não estão ativas.</p>'}
+if(menu==='l'){h+='<h2>🛒 Loja</h2>';UP.forEach(([n,d,pr],i)=>h+=`<button data-a="u${i}"><b>Em breve</b>${n}<small>${d}</small></button>`);h+='<p>Esses itens ainda não estão à venda.</p>'}
 else if(menu==='r'){const f=Math.min(100,Math.floor(grana/custo()*100)),s=n=>Math.min(8+n,21);h+=`<h2>🔄 Renascimento ${renasc+1}</h2><p>Dinheiro: x${bonus().toLocaleString('pt-BR')} → <b>x${(bonus()+.5).toLocaleString('pt-BR')}</b></p><p>Slots: ${s(renasc)} → <b>${s(renasc+1)}</b></p><p>Precisa de $${custo().toLocaleString('pt-BR')}</p><div style="height:14px;background:#232b33;border-radius:8px"><div style="height:100%;width:${f}%;background:#8dff3a;border-radius:8px"></div></div><p>Você perde o dinheiro, os brinholts e os remédios.</p><button data-a="r">Renascer agora</button>`}
 else if(menu==='a')h+=telaAdmin();
 else{h+=`<h2>📘 Índice ${desc.size}/${TIPOS.length}</h2><div class="grade">`;TIPOS.forEach(([n,c,p,r],k)=>{const v=desc.has(k);h+=`<button style="--c:${v?'#'+c.toString(16).padStart(6,'0'):'#555'}"><i>${v?'🧪':'❓'}</i>${v?n:'???'}<small>${v?'$'+r.toLocaleString('pt-BR')+'/s':'Ainda não descoberto'}</small></button>`});h+='</div>'}
@@ -268,14 +277,14 @@ else{h+='<h2>💊 Farmácia</h2><div class="grade">';const COR=['#b8c2cc','#b8c2
 const rolagem=p.scrollTop;p.innerHTML=h;p.scrollTop=rolagem}
 $('loja').onclick=e=>{const alvo=e.target.closest('[data-a]'),a=alvo&&alvo.dataset.a;if(!a)return;if(a==='x'){menu=null;$('loja').style.display='none';return}const i=+a.slice(1),meu=bases[0];
 if(a==='r')renascer();
-if(a[0]==='u')diz('A compra só vai funcionar no app da Play Store');
-if(a[0]==='m'){const[s,j]=a.slice(1).split('_').map(Number),m=meu.slots[s];if(m&&tem[j]>0&&MEDS[j][2]>(m.userData.med||1)){{tem[j]--;m.userData.med=MEDS[j][2];const cruz=new THREE.Group();box(.5,.16,.16,0x8dff3a,0,0,0,cruz);box(.16,.5,.16,0x8dff3a,0,0,0,cruz);cruz.position.y=TIPOS[m.userData.k][4]+1.3;m.add(cruz);if(tubo)S.remove(tubo);tubo=gosma(m.userData.k);tubo.remove(tubo.userData.t);tubo.position.set(-17,Y+.9,14);S.add(tubo);tTubo=6;diz('Medicada! Agora rende '+num(m.userData.med)+'x')}}}
-if(a[0]==='v'){const m=meu.slots[i];if(m&&!m.userData.andando){grana+=Math.floor(m.userData.saldo||0)+Math.round(venda(m.userData.k)*(m.userData.med||1));S.remove(m);meu.slots[i]=null;diz('Vendido!')}}
-if(a[0]==='c'){if(grana<MEDS[i][3])diz('Dinheiro insuficiente');else{grana-=MEDS[i][3];tem[i]++}}
+if(a[0]==='u')diz('Em breve!');
+if(a[0]==='m'){const[s,j]=a.slice(1).split('_').map(Number),m=meu.slots[s];if(m&&tem[j]>0&&MEDS[j][2]>(m.userData.med||1)){{som('medicar');tem[j]--;m.userData.med=MEDS[j][2];const cruz=new THREE.Group();box(.5,.16,.16,0x8dff3a,0,0,0,cruz);box(.16,.5,.16,0x8dff3a,0,0,0,cruz);cruz.position.y=TIPOS[m.userData.k][4]+1.3;m.add(cruz);if(tubo)S.remove(tubo);tubo=gosma(m.userData.k);tubo.remove(tubo.userData.t);tubo.position.set(-17,Y+.9,14);S.add(tubo);tTubo=6;diz('Medicada! Agora rende '+num(m.userData.med)+'x')}}}
+if(a[0]==='v'){const m=meu.slots[i];if(m&&!m.userData.andando){grana+=Math.floor(m.userData.saldo||0)+Math.round(venda(m.userData.k)*(m.userData.med||1));S.remove(m);meu.slots[i]=null;diz('Vendido!');som('vender')}}
+if(a[0]==='c'){if(grana<MEDS[i][3])diz('Dinheiro insuficiente');else{grana-=MEDS[i][3];tem[i]++;som('comprar')}}
 abre()};
 const custo=()=>10000*(renasc+1)**2,bonus=()=>1+renasc*.5;
 const renascer=()=>{if(grana<custo())return diz('Junte $'+custo()+' para renascer');if(carga)return diz('Guarde a gosma primeiro');
-renasc++;grana=100;tem=MEDS.map(()=>0);if(capsula){S.remove(capsula);capsula=null}bases[0].slots.forEach(m=>{if(m)S.remove(m)});bases[0].slots=Array(Math.min(8+renasc,21)).fill(null);if(8+renasc<=21)novaVaga(7+renasc);if(eu.position.y>1)eu.position.y=0;diz('Renasceu! x'+bonus()+' de dinheiro e '+bases[0].slots.length+' slots')};
+renasc++;grana=100;pend={};espera.length=0;for(const o of bots){if(o.carga&&o.carga.de===bases[0]){o.g.remove(o.carga.m);o.carga=null}o.alvo=null}tem=MEDS.map(()=>0);if(capsula){S.remove(capsula);capsula=null}bases[0].slots.forEach(m=>{if(m)S.remove(m)});bases[0].slots=Array(Math.min(8+renasc,21)).fill(null);if(8+renasc<=21)novaVaga(7+renasc);if(eu.position.y>1)eu.position.y=0;diz('Renasceu! x'+bonus()+' de dinheiro e '+bases[0].slots.length+' slots');som('renascer');salva()};
 
 
 // ===== ADMIN ONLINE (Firebase) =====
@@ -292,7 +301,7 @@ db.ref('jogo/evento').on('value',s=>{const e=s.val();if(e&&EV[e.i]&&e.fim>agoraS
 let primeiro=true,ultimoSpawn='';
 db.ref('jogo/spawn').on('value',s=>{const p=s.val(),id=p?p.id:'';if(!primeiro&&p&&id!==ultimoSpawn&&TIPOS[p.k]){novaGosma(p.k);diz('Um admin spawnou '+TIPOS[p.k][0]+'!')}primeiro=false;ultimoSpawn=id});
 db.ref('jogo/remedios').on('value',s=>{extras=s.val()||{};const antes={};MEDS.forEach((m,i)=>antes[m[0]]=tem[i]);MEDS.splice(7);
-Object.values(extras).forEach(r=>MEDS.push([limpo(r.nome),'Especial',+r.x,+r.preco]));tem=MEDS.map(m=>antes[m[0]]||0);sel=null;invAntes=null;abre()});
+Object.values(extras).forEach(r=>MEDS.push([limpo(r.nome),'Especial',+r.x,+r.preco]));tem=MEDS.map(m=>antes[m[0]]??pend[m[0]]??0);sel=null;invAntes=null;abre()});
 firebase.auth().onAuthStateChanged(u=>{if(ouvindo)ouvindo.off();ouvindo=null;user=u;cargo=null;admins={};
 if(u){if(u.uid===DONO){cargo='dono';ouvindo=db.ref('admins');ouvindo.on('value',s=>{admins=s.val()||{};redesenha()})}
 else{ouvindo=db.ref('admins/'+u.uid);ouvindo.on('value',s=>{cargo=s.exists()?'mod':null;redesenha()})}}redesenha()})}
@@ -321,6 +330,15 @@ if(a==='addmod'){const id=val('aU');if(!/^[A-Za-z0-9]{10,128}$/.test(id))return 
 if(a==='tiramod')ok(db.ref('admins/'+v).remove())});
 
 diz('Chegue perto de um brainrot da esteira para comprar');
+const CHAVE='medicando-save-v1';let podeSalvar=true;
+function salva(){if(!podeSalvar)return;const meu=bases[0],l=[...meu.slots,capsula,carga&&carga.de===meu?carga.m:null,...bots.map(o=>o.carga&&o.carga.de===meu?o.carga.m:null),...espera.filter(e=>e[0]===meu).map(e=>e[1])].filter(Boolean);
+const t={...pend};MEDS.forEach((m,i)=>t[m[0]]=tem[i]);
+try{localStorage.setItem(CHAVE,JSON.stringify({grana,renasc,tem:t,desc:[...desc],g:l.map(m=>[m.userData.k,m.userData.med||1,m.userData.saldo||0])}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s){grana=+s.grana||0;renasc=+s.renasc||0;pend=s.tem||{};tem=MEDS.map(m=>pend[m[0]]||0);(s.desc||[]).forEach(k=>desc.add(k));
+const n=Math.min(8+renasc,21);bases[0].slots=Array(n).fill(null);for(let i=8;i<n;i++)novaVaga(i);
+for(const[k,med,saldo]of s.g||[]){if(!TIPOS[k])continue;const m=gosma(k);m.userData.saldo=saldo;if(med>1){m.userData.med=med;const c=new THREE.Group();box(.5,.16,.16,VD,0,0,0,c);box(.16,.5,.16,VD,0,0,0,c);c.position.y=TIPOS[k][4]+1.3;m.add(c)}guardar(bases[0],m)}
+diz('Progresso carregado!')}}catch(e){podeSalvar=false;diz('Não consegui carregar o progresso salvo')}
+setInterval(salva,2000);addEventListener('pagehide',salva);document.addEventListener('visibilitychange',()=>{if(document.hidden)salva()});
 let ant=performance.now();
 function loop(agora){const dt=Math.min(.05,(agora-ant)/1000);ant=agora;golpe-=dt;
 if((aviso-=dt)<0)$('msg').textContent='';
@@ -343,6 +361,7 @@ esteira=esteira.filter(m=>{m.position.z+=2.5*dt;
 if(m.position.z>29){S.remove(m);return false}return true});
 
 const meu=bases[0];
+for(let i=espera.length-1;i>=0;i--){const[b,m]=espera[i];if(vaga(b)>=0){espera.splice(i,1);guardar(b,m)}}
 if(!carga){for(const b of bases.slice(1))for(const m of b.slots)if(m&&!carga&&eu.position.distanceTo(m.position)<1.5){
  if(vaga(meu)<0){diz('Laboratório cheio');continue}
  const i=b.slots.indexOf(m);b.slots[i]=null;S.remove(m);m.position.set(0,2.2,0);m.rotation.y=0;eu.add(m);carga={m,de:b};diz('Leve para o seu laboratório!')}}
@@ -353,7 +372,7 @@ for(const o of bots){
  if(o.carga){if(anda(o.g,o.b.x,o.b.z,4.5,dt)){if(vaga(o.b)>=0){o.g.remove(o.carga.m);guardar(o.b,o.carga.m);o.carga=null}else larga(o)}}
  else if(o.alvo){if(anda(o.g,meu.x,meu.z,5,dt)){o.carga=pegar(meu,o.g);o.alvo=null}}
  else{anda(o.g,o.b.x,o.b.z,4,dt);if((o.espera-=dt)<0){o.espera=20+Math.random()*25;
-  if(vaga(o.b)>=0&&meu.slots.some(m=>m&&!m.userData.andando)){o.alvo=meu;diz(o.b.i===2?'Bia vem roubar! Use o taco':(o.b.i===1?'Zeca':'Nino')+' vem roubar! Use o taco')}
+  if(vaga(o.b)>=0&&meu.slots.some(m=>m&&!m.userData.andando)){o.alvo=meu;som('alerta');diz(o.b.i===2?'Bia vem roubar! Use o taco':(o.b.i===1?'Zeca':'Nino')+' vem roubar! Use o taco')}
   else if(vaga(o.b)>=0)guardar(o.b,gosma(Math.random()*3|0))}}
  // encostar no ladrão também recupera
  if(o.carga&&o.carga.de===meu&&o.g.position.distanceTo(eu.position)<1.2){larga(o);o.tonto=2;diz('Recuperou sua gosma!')}}
@@ -361,7 +380,7 @@ for(const o of bots){
 let renda=0,caixa=0;meu.slots.forEach((m,i)=>{const s=rotulos[i];if(!m){s.visible=false;return}
 if(m.userData.andando){s.visible=false;caminha(meu,m,dt);return}
 const r=TIPOS[m.userData.k][3]*(m.userData.med||1)*bonus()*(ev===0?5:1),v=vaga2(meu,i);renda+=r;m.userData.saldo=(m.userData.saldo||0)+r*dt;
-if((P.y>-5&&Math.abs(P.y-v.y)<1&&Math.abs(P.x-v.px)<.8&&Math.abs(P.z-v.pz)<.7)&&m.userData.saldo>=1){const q=Math.floor(m.userData.saldo);grana+=q;m.userData.saldo-=q;if(q>r)diz('+$'+q.toLocaleString('pt-BR'))}
+if((P.y>-5&&Math.abs(P.y-v.y)<1&&Math.abs(P.x-v.px)<.8&&Math.abs(P.z-v.pz)<.7)&&m.userData.saldo>=1){const q=Math.floor(m.userData.saldo);grana+=q;m.userData.saldo-=q;if(performance.now()-ultSom>400){ultSom=performance.now();som('coletar')}if(q>r)diz('+$'+q.toLocaleString('pt-BR'))}
 s.visible=true;escreve(s,'$'+Math.floor(m.userData.saldo).toLocaleString('pt-BR'));caixa+=m.userData.saldo});
 const $$=v=>'$'+Math.floor(v).toLocaleString('pt-BR',{notation:'compact',maximumFractionDigits:2});
 $('din').innerHTML=`<div class="saldo"><i>💵</i>${$$(grana)}</div><small><em>+${$$(renda)}/s</em><em>x${bonus().toLocaleString('pt-BR')}</em></small><small>🧠 ${meu.slots.filter(m=>m).length}/${meu.slots.length} • coletar ${$$(caixa)}</small>`;
