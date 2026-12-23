@@ -658,7 +658,7 @@ function redesenha(){$('bev').innerHTML=cargo?'👑<small>Admin</small>':'🔐<s
 if(CONFIG.apiKey&&CONFIG.databaseURL&&window.firebase){
 firebase.initializeApp(CONFIG);db=firebase.database();
 db.ref('.info/serverTimeOffset').on('value',s=>desvio=s.val()||0);
-let remoto=false,primeiroEv=true;db.ref('jogo/eventos').on('value',s=>{const v={};for(const[i,f]of Object.entries(s.val()||{}))if(EV[i]&&f>agoraSrv())v[i]=f;const tem_=Object.keys(v).length>0;if(tem_){if(!primeiroEv&&Object.keys(v).length===EV.length&&lista().length<EV.length)abusar(v);else if(show)show.v=v;else{ativos=v;diz('Evento do admin!')}}else if(remoto){ativos={};prox=120;fimShow()}remoto=tem_;primeiroEv=false;if(menu==='a')abre()});
+let remoto=false,primeiroEv=true,ultimoAbuso;db.ref('jogo/eventos').on('value',s=>{const v={};for(const[i,f]of Object.entries(s.val()||{}))if(EV[i]&&f>agoraSrv())v[i]=f;const tem_=Object.keys(v).length>0;if(tem_){if(!primeiroEv&&Object.keys(v).length===EV.length&&v[0]!==ultimoAbuso)abusar(v);else if(show)show.v=v;else{ativos=v;diz('Evento do admin!')}}else if(remoto){ativos={};prox=120;fimShow()}remoto=tem_;primeiroEv=false;ultimoAbuso=v[0];if(menu==='a')abre()});
 let primeiro=true,ultimoSpawn='';
 db.ref('jogo/spawn').on('value',s=>{const p=s.val(),id=p?p.id:'';if(!primeiro&&p&&id!==ultimoSpawn&&TIPOS[p.k]){const mt=MUT[p.mt]?p.mt:0;fila.push([p.k,mt]);diz('Admin: '+TIPOS[p.k][0]+(mt?' '+MUT[mt][0]:'')+' vai vir na esteira!')}primeiro=false;ultimoSpawn=id});
 db.ref('jogo/remedios').on('value',s=>{extras=s.val()||{};const antes={};MEDS.forEach((m,i)=>antes[m[0]]=tem[i]);MEDS.splice(7);
@@ -712,12 +712,13 @@ function entra(n){if(!db||!user)return diz('Entre com o Google primeiro');sai();
 salaRef().once('value').then(s=>{const usadas=[];s.forEach(x=>{if(x.key!==user.uid&&vivo(x.val()))usadas.push(x.val().b)});
 if(usadas.length>=MAX){srv=null;return diz('Esse servidor está cheio')}
 minha=[0,1,2,3,4,5,6,7].find(b=>!usadas.includes(b))??0;const r=salaRef();r.on('child_added',recebe);r.on('child_changed',recebe);r.on('child_removed',x=>tira(x.key));
-$('srv').style.display='none';diz('Você entrou no '+NOMES[n])}).catch(()=>{srv=null;diz('Não deu para entrar. Confira as regras do Firebase')})}
+$('srv').style.display='none';iniciaTutorial();diz('Você entrou no '+NOMES[n])}).catch(()=>{srv=null;diz('Não deu para entrar. Confira as regras do Firebase')})}
 function conta(){if(!db)return;NOMES.forEach((_,n)=>db.ref('servidores/s'+n+'/jogadores').once('value').then(s=>{let q=0;s.forEach(x=>{if(vivo(x.val()))q++});lotacao[n]=q;telaSrv()}).catch(()=>{}))}
-function telaSrv(){$('srv').innerHTML='<div><h2>🌐 Servidores</h2>'+(user?'':'<button data-s="g">🔐 Entrar com Google</button>')+NOMES.map((n,i)=>`<button data-s="${i}">${n}<b>${lotacao[i]===null?'…':lotacao[i]}/${MAX}</b></button>`).join('')+'<button class="priv" data-s="p">🔒 Servidor privado: R$ 2<b>Em breve</b></button><button data-s="a">🔄 Atualizar lista</button><button data-s="x">Jogar sozinho</button></div>'}
+setInterval(()=>{if($('srv').style.display!=='none')conta()},5000);
+function telaSrv(){$('srv').innerHTML='<div><h2>🌐 Servidores</h2><p>Para ver outras pessoas: abra no Chrome, entre com o Google e escolham o mesmo servidor.</p>'+(user?'':'<button data-s="g">🔐 Entrar com Google</button>')+NOMES.map((n,i)=>`<button data-s="${i}">${n}<b>${lotacao[i]===null?'…':lotacao[i]}/${MAX}</b></button>`).join('')+'<button class="priv" data-s="p">🔒 Servidor privado: R$ 2<b>Em breve</b></button><button data-s="a">🔄 Atualizar lista</button><button data-s="x">Jogar sozinho</button></div>'}
 $('srv').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const a=b.dataset.s;
-if(a==='g'){if(db)firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>diz('Não deu para entrar'))}
-else if(a==='p')diz('Servidor privado: em breve');else if(a==='a')conta();else if(a==='x')$('srv').style.display='none';else entra(+a)};
+if(a==='g'){if(db)firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>diz('Não deu para entrar ('+(e.code||'erro')+'). Abra o jogo no Chrome'))}
+else if(a==='p')diz('Servidor privado: em breve');else if(a==='a')conta();else if(a==='x'){$('srv').style.display='none';iniciaTutorial()}else entra(+a)};
 telaSrv();
 if(db){firebase.auth().onAuthStateChanged(()=>{telaSrv();conta()});db.ref('.info/connected').on('value',()=>{ultimoEnvio=''})}
 document.addEventListener('visibilitychange',()=>{const r=meuRef();if(r&&document.hidden){r.remove().catch(()=>{});ultimoEnvio=''}});
@@ -728,7 +729,7 @@ if(o.m)[2,3].forEach(i=>{g.userData.m[i].rotation.x=-2.9});
 if(vivo(v)&&v.b===minha&&id<user?.uid){const usadas=Object.values(outros).map(q=>q.v.b),livre=[0,1,2,3,4,5,6,7].find(b=>!usadas.includes(b));if(livre!==undefined){minha=livre;Object.values(outros).forEach(montaBase)}}}
 tRede+=dt;tVivo+=dt;const r=meuRef();if(!r||document.hidden||tRede<.2)return;tRede=0;
 const n2=v=>Math.round(v*100)/100,d={n:primeiroNome((user.displayName||'').split(' ')[0]),b:minha,x:n2(eu.position.x),y:n2(eu.position.y+alt),z:n2(eu.position.z),r:n2(eu.rotation.y),l:[...look,minhaPele()],k:carga?carga.m.userData.k:-1,m:carga?carga.m.userData.mt||0:0,s:bases[0].slots.slice(0,8).map(m=>m&&!m.userData.andando?[m.userData.k,m.userData.mt||0]:0)},txt=JSON.stringify(d);
-if(txt===ultimoEnvio&&tVivo<5)return;if(!ultimoEnvio)r.onDisconnect().remove();ultimoEnvio=txt;tVivo=0;r.set({...d,t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})}
+if(txt===ultimoEnvio&&tVivo<5)return;if(!ultimoEnvio)r.onDisconnect().remove();ultimoEnvio=txt;tVivo=0;r.set({...d,t:firebase.database.ServerValue.TIMESTAMP}).catch(e=>diz('O servidor recusou: '+(e.code||e.message)))}
 
 // ===== TOPS GLOBAIS =====
 let rendaTop=0,tempo=0;
@@ -780,18 +781,19 @@ if((tVisual-=dt)<0){tVisual=1;nv=nivel();S.traverse(sombra);doNivel=[];const b=b
 for(const b of bases.slice(1))S.children.forEach(o=>{if(Math.abs(o.position.x-b.x)<5.8&&Math.abs(o.position.z-b.z)<6)arruma(o,b)})}
 if(nv){const h=(performance.now()/4000)%1;doNivel.forEach((o,i)=>nv===3?o.material.color.setHSL((h+i*.04)%1,.85,.55):o.material.color.set(nv===1?0xffc21f:0x4fd8ff))}}
 let show=null;
-function abusar(v){fimShow();const m=molde(3).clone(),x=0,z=Math.max(-40,Math.min(40,eu.position.z));m.position.set(x,0,z);const lado=eu.position.x<0?-1:1;m.rotation.y=Math.atan2(lado,0);S.add(m);
+function abusar(v){fimShow();const m=molde(3).clone(),lado=1;m.position.set(0,0,-54);m.rotation.y=0;S.add(m);
 const luz=document.createElement('div');luz.style.cssText='position:fixed;inset:0;z-index:9;pointer-events:none;background:#fff;opacity:0';
 const txt=document.createElement('div');txt.style.cssText='position:fixed;left:8px;right:8px;top:22%;z-index:10;pointer-events:none;text-align:center;font:700 34px Fredoka,system-ui;color:#ffd21f;text-shadow:0 3px 0 #000,0 0 8px #000';txt.textContent='👑 ADMIN ABUSE!';
 document.body.append(luz,txt);show={v,m,luz,txt,t:0,lado,estalou:false};ativos={};prox=999;som('alerta')}
 function fimShow(){if(!show)return;S.remove(show.m);show.luz.remove();show.txt.remove();show=null}
 function cena(dt){if(!show)return;const s=show,m=s.m,j=m.getObjectByName('joia');s.t+=dt;const t=s.t;
-const q=Math.min(1,t/2.6),some=t>5?Math.max(.01,1-(t-5)/.6):1;m.scale.setScalar((.5+7.5*q*q*(3-2*q))*some);
+const some=t>6.4?Math.max(.01,1-(t-6.4)/.6):1;m.scale.setScalar((1+3*Math.min(1,t/1.5))*some);
+m.position.z=-54+Math.min(t,6.4)*7;m.position.y=Math.abs(Math.sin(t*7))*.35;m.rotation.z=Math.sin(t*7)*.06;
 if(j){j.rotation.x=t>2.6?-Math.min(.9,(t-2.6)*1.6):0;j.rotation.z=t>3.6&&t<4?-Math.sin((t-3.6)*16)*.5:0}
 if(t>=3.6&&!s.estalou){s.estalou=true;ativos=s.v;prox=120;som('estalo');s.txt.textContent='💥 ESTALO! '+EV.map(n=>n.split(' ')[0]).join(' ')}
 s.luz.style.opacity=s.estalou?Math.max(0,.9-(t-3.6)*1.5):0;
-C.position.set(m.position.x+s.lado*26,9,m.position.z);C.lookAt(m.position.x,7.5,m.position.z);
-if(t>5.6)fimShow()}
+C.position.set(0,7,m.position.z+17);C.lookAt(0,3,m.position.z);
+if(t>7)fimShow()}
 let agua=false,tBolha=0;const bolhas=[],azul=document.createElement('div');
 azul.style.cssText='position:fixed;inset:0;pointer-events:none;display:none;background:linear-gradient(#1fb8ff55,#0b4fb088)';R.domElement.after(azul);
 function submerso(dt){agua=ligado(6);azul.style.display=agua?'block':'none';
@@ -808,7 +810,8 @@ const PASSOS=[
 ['⚙️ muda as configurações e 🎨 cria o seu boneco. Bom jogo!',{el:'visual'}]];
 function passoTut(n){tut=n;tutIni={x:eu.position.x,z:eu.position.z,g:grana};if(n===1)comprou=false;if(n>=PASSOS.length){tut=-1;try{localStorage.setItem('medicando-tut','1')}catch(e){}}else $('tutTxt').textContent=(n+1)+'/'+PASSOS.length+' • '+PASSOS[n][0]}
 $('tutProx').onclick=()=>passoTut(tut+1);$('tutFim').onclick=()=>passoTut(PASSOS.length);
-try{if(!localStorage.getItem('medicando-tut'))setTimeout(()=>passoTut(0),2000)}catch(e){}
+let tutPedido=false;
+function iniciaTutorial(){if(tutPedido)return;tutPedido=true;try{if(!localStorage.getItem('medicando-tut'))setTimeout(()=>passoTut(0),1500)}catch(e){}}
 function tutorial(){const ve=tut>=0&&!menu&&!show,s=$('seta');$('tut').style.display=ve?'block':'none';s.style.display='none';flecha.visible=false;if(!ve)return;
 const[,alvo,ok]=PASSOS[tut];if(ok&&ok()){som('comprar');passoTut(tut+1);return}
 if(alvo.el){const q=$(alvo.el).getBoundingClientRect(),baixo=q.top>innerHeight/2;s.style.display='block';s.textContent=baixo?'👇':'👆';s.style.left=(q.left+q.width/2-23)+'px';s.style.top=(baixo?q.top-58:q.bottom+16)+'px'}
