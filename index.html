@@ -177,7 +177,7 @@ addEventListener('unhandledrejection',e=>mostraErro(String(e.reason&&e.reason.me
 <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(R.domElement);
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.25));document.body.appendChild(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0x45c6f5);
 const C=new THREE.PerspectiveCamera(55,1,.1,300);
 function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
@@ -796,7 +796,7 @@ function arruma(o,b){if(!o.isMesh||!o.material.color)return;const u=o.userData,g
 const completo=m=>TIPOS.every((_,k)=>k===11||desc.has(k+':'+m));
 const nivel=()=>[3,2,1].find(completo)||0;
 function barraIndice(n){const m=abaInd,premio=['','base DOURADA','base AZUL','base COLORIDA'][m];return `<div class="barra"><div style="width:${n/TIPOS.length*100}%"></div><span>${m?(completo(m)?'Liberada: '+premio:'Complete '+n+'/'+TIPOS.length+' para ganhar '+premio):n+'/'+TIPOS.length+' descobertos'}</span></div>`}
-R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;L.castShadow=true;L.intensity=.6;L.shadow.mapSize.set(1024,1024);Object.assign(L.shadow.camera,{left:-20,right:20,top:20,bottom:-20,far:60});L.shadow.camera.updateProjectionMatrix();L.shadow.bias=-.002;S.add(L.target);
+R.shadowMap.enabled=false;R.shadowMap.type=THREE.PCFSoftShadowMap;L.castShadow=true;L.intensity=.6;L.shadow.mapSize.set(1024,1024);Object.assign(L.shadow.camera,{left:-20,right:20,top:20,bottom:-20,far:60});L.shadow.camera.updateProjectionMatrix();L.shadow.bias=-.002;S.add(L.target);
 let tVisual=0,nv=0,doNivel=[];
 function visual(dt){const P=eu.position;L.position.set(P.x+8,P.y+18,P.z+6);L.target.position.copy(P);
 if((tVisual-=dt)<0){tVisual=1;nv=nivel();S.traverse(sombra);doNivel=[];const b=bases[0];for(const o of[...S.children,...andares.flatMap(g=>g?g.children:[])])if(o.isMesh&&Math.abs(o.position.x-b.x)<5.8&&Math.abs(o.position.z-b.z)<6){arruma(o,b);if(o.userData.papel==='base'){doNivel.push(o);if(!nv)o.material.color.set(0x8b909a)}}
