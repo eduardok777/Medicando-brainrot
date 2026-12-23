@@ -634,7 +634,7 @@ const rolagem=p.scrollTop;p.innerHTML=h;p.scrollTop=rolagem}
 $('loja').onclick=e=>{const alvo=e.target.closest('[data-a]'),a=alvo&&alvo.dataset.a;if(!a)return;if(a==='x'){menu=null;$('loja').style.display='none';return}const i=+a.slice(1),meu=bases[0];
 if(a==='r')renascer();
 if(a[0]==='i')abaInd=i;
-if(a[0]==='w'){menu=null;passo(0)}
+if(a[0]==='w'){menu=null;passoTut(0)}
 if(a[0]==='g'){const[,q,v]=a.split('_');if(q==='mudo')mudo=v==='1';else if(q==='pele'&&!liberada(+v))diz('Complete o índice '+PELES[+v][0]+' para liberar');else{cfg[q]=+v;som('comprar')}guardaCfg()}
 if(a[0]==='q'){look=PARTES.map(q=>Math.random()*q[1].length|0);vestir();try{localStorage.setItem('medicando-visual',JSON.stringify(look))}catch(e){}}
 if(a[0]==='z'){const[q,j]=a.slice(1).split('_').map(Number);look[q]=j;vestir();try{localStorage.setItem('medicando-visual',JSON.stringify(look))}catch(e){}}
@@ -806,11 +806,11 @@ const PASSOS=[
 ['💵 Pise na placa verde na frente do brain rot para coletar o dinheiro',{pos:()=>{const i=Math.max(0,bases[0].slots.findIndex(m=>m)),v=vaga2(bases[0],i);return[v.px,v.pz]}},()=>grana>tutIni.g],
 ['Aqui ficam a Loja, o Renascer, a sua Conta e o Índice',{el:'menu'}],
 ['⚙️ muda as configurações e 🎨 cria o seu boneco. Bom jogo!',{el:'visual'}]];
-function passo(n){tut=n;tutIni={x:eu.position.x,z:eu.position.z,g:grana};if(n===1)comprou=false;if(n>=PASSOS.length){tut=-1;try{localStorage.setItem('medicando-tut','1')}catch(e){}}else $('tutTxt').textContent=(n+1)+'/'+PASSOS.length+' • '+PASSOS[n][0]}
-$('tutProx').onclick=()=>passo(tut+1);$('tutFim').onclick=()=>passo(PASSOS.length);
-try{if(!localStorage.getItem('medicando-tut'))setTimeout(()=>passo(0),2000)}catch(e){}
+function passoTut(n){tut=n;tutIni={x:eu.position.x,z:eu.position.z,g:grana};if(n===1)comprou=false;if(n>=PASSOS.length){tut=-1;try{localStorage.setItem('medicando-tut','1')}catch(e){}}else $('tutTxt').textContent=(n+1)+'/'+PASSOS.length+' • '+PASSOS[n][0]}
+$('tutProx').onclick=()=>passoTut(tut+1);$('tutFim').onclick=()=>passoTut(PASSOS.length);
+try{if(!localStorage.getItem('medicando-tut'))setTimeout(()=>passoTut(0),2000)}catch(e){}
 function tutorial(){const ve=tut>=0&&!menu&&!show,s=$('seta');$('tut').style.display=ve?'block':'none';s.style.display='none';flecha.visible=false;if(!ve)return;
-const[,alvo,ok]=PASSOS[tut];if(ok&&ok()){som('comprar');passo(tut+1);return}
+const[,alvo,ok]=PASSOS[tut];if(ok&&ok()){som('comprar');passoTut(tut+1);return}
 if(alvo.el){const q=$(alvo.el).getBoundingClientRect(),baixo=q.top>innerHeight/2;s.style.display='block';s.textContent=baixo?'👇':'👆';s.style.left=(q.left+q.width/2-23)+'px';s.style.top=(baixo?q.top-58:q.bottom+16)+'px'}
 else{const[x,z]=alvo.pos(),longe=Math.hypot(x-eu.position.x,z-eu.position.z);flecha.visible=true;flecha.position.set(x,3.2+Math.sin(performance.now()/200)*.35,z);
 if(longe>4){const d=Math.atan2(x-eu.position.x,z-eu.position.z)-yaw;s.style.display='block';s.textContent='⬆️';s.style.left='calc(50% - 23px)';s.style.top='24%';s.style.transform='rotate('+(-d)+'rad)';return}}
