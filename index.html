@@ -853,7 +853,9 @@ if(!provador){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserv
 const{r,c,cam}=provador,g=boneco(bases[0].cor,lk);S.remove(g);c.add(g);
 const cabeca=[0,1,4,7].includes(parte)&&parte!==0,pe=parte===5,y=cabeca?2.15:pe?.3:1.4,d=cabeca?2.8:pe?2.4:5.6;
 g.rotation.y=parte===6?Math.PI-.6:.25;cam.position.set(0,y+.15,d);cam.lookAt(0,y,0);r.render(c,cam);c.remove(g);return provas[ch]=r.domElement.toDataURL()}
-function loop(agora){ganhos();visual(.016);const dt=Math.min(.05,(agora-ant)/1000);ant=agora;golpe-=dt;
+let avisou=false;
+function loop(agora){requestAnimationFrame(loop);try{quadro(agora)}catch(e){if(!avisou){avisou=true;mostraErro(e.message+' | '+String(e.stack).slice(0,300))}R.render(S,C)}}
+function quadro(agora){ganhos();visual(.016);const dt=Math.min(.05,(agora-ant)/1000);ant=agora;golpe-=dt;
 if((aviso-=dt)<0)$('msg').textContent='';
 let x=jx+((K.KeyD||K.ArrowRight)?1:0)-((K.KeyA||K.ArrowLeft)?1:0),z=jy+((K.KeyS||K.ArrowDown)?1:0)-((K.KeyW||K.ArrowUp)?1:0);
 yaw+=((K.KeyQ?1:0)-(K.KeyE?1:0))*2*dt;
@@ -936,7 +938,7 @@ if(primeira){const x=eu.position.x,z=eu.position.z,y=py+2.05,h=Math.cos(pitch);C
 C.updateMatrixWorld();const tela=ancora.clone().project(C),atras=tela.z>1;
 const tx=atras?innerWidth/2:Math.max(100,Math.min(innerWidth-100,(tela.x+1)/2*innerWidth)),ty=atras?innerHeight*.55:Math.max(230,Math.min(innerHeight-210,(1-tela.y)/2*innerHeight));
 $('pegar').style.left=$('aplicar').style.left=tx+'px';$('pegar').style.top=ty+'px';$('aplicar').style.top=ty+($('pegar').style.display==='block'?86:0)+'px';
-rede(dt);
-cena(dt);tutorial();pintaBase(bases[0],minhaPele());bases.forEach(b=>{if(b.pele===3)pintaBase(b,3)});submerso(dt);vp-=(agua?9:22)*dt;alt=Math.max(0,alt+vp*dt);eu.position.y+=alt;R.render(S,C);eu.position.y-=alt;requestAnimationFrame(loop)}
+try{rede(dt)}catch(e){if(!avisou){avisou=true;mostraErro('online: '+e.message)}};
+cena(dt);tutorial();pintaBase(bases[0],minhaPele());bases.forEach(b=>{if(b.pele===3)pintaBase(b,3)});submerso(dt);vp-=(agua?9:22)*dt;alt=Math.max(0,alt+vp*dt);eu.position.y+=alt;R.render(S,C);eu.position.y-=alt}
 requestAnimationFrame(loop);
 </script></body></html>
