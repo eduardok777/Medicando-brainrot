@@ -132,6 +132,9 @@ button{position:fixed;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;back
 #inv img{display:block;width:40px;height:40px;margin:0 auto}
 #inv b{position:absolute;top:2px;right:5px;font-size:14px;color:#8dff3a}
 #loja .grade i img{width:52px;height:52px;vertical-align:middle}
+#loja .barra{position:relative;height:28px;margin:6px 0 10px;border-radius:10px;background:#000a;border:2px solid #fff6;overflow:hidden}
+#loja .barra div{height:100%;background:linear-gradient(#7dff4a,#22a516)}
+#loja .barra span{position:absolute;inset:0;font-size:14px;line-height:28px;text-align:center;text-shadow:0 1px 3px #000}
 </style></head><body><div id="loja"></div>
 <div id="din" class="t"></div><div id="msg" class="t"></div>
 <div id="evento"></div><button id="som">🔊</button><button id="visual">🎨</button><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
@@ -514,7 +517,7 @@ else if(menu==='r'){const f=Math.min(100,Math.floor(grana/custo()*100)),s=n=>Mat
 else if(menu==='a')h+=telaAdmin();
 else if(menu==='v'){h+='<h2>🎨 Seu personagem</h2>';PARTES.forEach(([n,op],i)=>{h+=`<p>${n}</p><div style="display:flex;gap:6px;flex-wrap:wrap">`+op.map((c,j)=>`<button data-a="z${i}_${j}" style="width:auto;min-width:46px;min-height:46px;margin:0;border:4px solid ${look[i]===j?'#8dff3a':'#555'};background:${typeof c==='number'?'#'+c.toString(16).padStart(6,'0'):'#232b33'}">${typeof c==='number'?'':c}</button>`).join('')+'</div>'})}
 else{const chave=k=>abaInd?k+':'+abaInd:k,tot=ORDEM.filter(k=>desc.has(chave(k))).length,M=MUT[abaInd];
-h+=`<h2>📘 Índice <span style="float:right;margin-right:90px">${tot}/${TIPOS.length}</span></h2><div class="abas">${MUT.slice(0,4).map((m,i)=>`<button data-a="i${i}" class="m${i}${i===abaInd?' on':''}">${m[0]}<small>${m[1]}x</small></button>`).join('')}</div><div class="barra"><div style="width:${tot/TIPOS.length*100}%"></div></div><div class="indice">`;
+h+=`<h2>📘 Índice <span style="float:right;margin-right:90px">${tot}/${TIPOS.length}</span></h2><div class="abas">${MUT.slice(0,4).map((m,i)=>`<button data-a="i${i}" class="m${i}${i===abaInd?' on':''}">${m[0]}<small>${m[1]}x</small></button>`).join('')}</div>${barraIndice(tot)}<div class="barra"><div style="width:${tot/TIPOS.length*100}%"></div></div><div class="indice">`;
 ORDEM.forEach(k=>{const v=desc.has(chave(k));h+=`<div class="carta m${abaInd}${v?'':' oculto'}" style="--r:${RAROS[k][1]}"><span>${RAROS[k][0]}</span><img alt="" src="${foto(k,abaInd)}"><b>${v?TIPOS[k][0]:'???'}</b><em>${v?'+$'+(TIPOS[k][3]*M[1]).toLocaleString('pt-BR')+'/s':'Não descoberto'}</em></div>`});h+='</div>'}
 return h}
 const abreMenu=t=>{menu=t;$('loja').scrollTop=0;abre()};
@@ -662,7 +665,26 @@ for(const[k,med,saldo,mt]of s.g||[]){if(!TIPOS[k])continue;const m=gosma(k,MUT[m
 diz('Progresso carregado!')}}catch(e){podeSalvar=false;diz('Não consegui carregar o progresso salvo')}
 setInterval(salva,2000);addEventListener('pagehide',salva);document.addEventListener('visibilitychange',()=>{if(document.hidden)salva()});
 let ant=performance.now();
-function loop(agora){const dt=Math.min(.05,(agora-ant)/1000);ant=agora;golpe-=dt;
+// visual do mapa
+function tela(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return new THREE.CanvasTexture(c)}
+S.background=tela(512,512,g=>{const d=g.createLinearGradient(0,0,0,512);d.addColorStop(0,'#19b6e6');d.addColorStop(1,'#bff0ff');g.fillStyle=d;g.fillRect(0,0,512,512);
+for(const[y,a]of[[130,.45],[210,.75],[270,1]]){g.fillStyle=`rgba(255,255,255,${a})`;for(let x=0;x<560;x+=46){g.beginPath();g.arc(x,y+Math.sin(x*y)*16,34,0,7);g.fill()}g.fillRect(0,y+8,512,40)}});
+function pinos(rx,ry){const x=tela(64,64,g=>{g.fillStyle='#e8e8e8';g.fillRect(0,0,64,64);for(const[c,d]of[['#b8b8b8',4],['#fff',0]]){g.fillStyle=c;g.beginPath();g.arc(32,32+d,18,0,7);g.fill()}});x.wrapS=x.wrapT=THREE.RepeatWrapping;x.repeat.set(rx,ry);return x}
+S.children.forEach(o=>{if(!o.isMesh||!o.material.color)return;const h=o.material.color.getHex(),poe=(c,m)=>{o.material.color.set(c);if(m)o.material.map=m;o.material.needsUpdate=true};
+if(h===0x55cc22)poe(0x3fd01c,pinos(36,96));else if(h===0xa98266){poe(0xf2462c,pinos(5,96));o.scale.x=1.4}else if(h===0xb5654a){const g=o.geometry.parameters;poe(0x9a5f2c,pinos(Math.max(g.width,g.depth),2));o.scale.y=2}});
+const PAPEL={[0x232b33]:['base',0x8b909a],[0x46535c]:['base',0x747a86],[0x8dff3a]:['aro',0xffffff],[0x1f4f8f]:['tapete',0xf2462c]};
+const sombra=o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=o.receiveShadow=true};
+function arruma(o,b){if(!o.isMesh||!o.material.color)return;const u=o.userData,g=o.geometry.parameters;if(u.papel===undefined){const q=PAPEL[o.material.color.getHex()];u.papel='';if(q&&!(g.width===1.2&&g.height===.08)){u.papel=q[0];o.material.color.set(q[1]);if(o.material.emissive)o.material.emissive.set(q[0]==='aro'?0x444444:0);if(q[0]==='tapete')o.scale.z=1.8}}}
+const completo=m=>TIPOS.every((_,k)=>desc.has(k+':'+m));
+const nivel=()=>[3,2,1].find(completo)||0;
+function barraIndice(n){const m=abaInd,premio=['','base DOURADA','base AZUL','base COLORIDA'][m];return `<div class="barra"><div style="width:${n/TIPOS.length*100}%"></div><span>${m?(completo(m)?'Liberada: '+premio:'Complete '+n+'/'+TIPOS.length+' para ganhar '+premio):n+'/'+TIPOS.length+' descobertos'}</span></div>`}
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;L.castShadow=true;L.intensity=.6;L.shadow.mapSize.set(1024,1024);Object.assign(L.shadow.camera,{left:-20,right:20,top:20,bottom:-20,far:60});L.shadow.camera.updateProjectionMatrix();L.shadow.bias=-.002;S.add(L.target);
+let tVisual=0,nv=0,doNivel=[];
+function visual(dt){const P=eu.position;L.position.set(P.x+8,P.y+18,P.z+6);L.target.position.copy(P);
+if((tVisual-=dt)<0){tVisual=1;nv=nivel();S.traverse(sombra);doNivel=[];const b=bases[0];for(const o of[...S.children,...andares.flatMap(g=>g?g.children:[])])if(o.isMesh&&Math.abs(o.position.x-b.x)<5.8&&Math.abs(o.position.z-b.z)<6){arruma(o,b);if(o.userData.papel==='base'){doNivel.push(o);if(!nv)o.material.color.set(0x8b909a)}}
+for(const b of bases.slice(1))S.children.forEach(o=>{if(Math.abs(o.position.x-b.x)<5.8&&Math.abs(o.position.z-b.z)<6)arruma(o,b)})}
+if(nv){const h=(performance.now()/4000)%1;doNivel.forEach((o,i)=>nv===3?o.material.color.setHSL((h+i*.04)%1,.85,.55):o.material.color.set(nv===1?0xffc21f:0x4fd8ff))}}
+function loop(agora){visual(.016);const dt=Math.min(.05,(agora-ant)/1000);ant=agora;golpe-=dt;
 if((aviso-=dt)<0)$('msg').textContent='';
 let x=jx+((K.KeyD||K.ArrowRight)?1:0)-((K.KeyA||K.ArrowLeft)?1:0),z=jy+((K.KeyS||K.ArrowDown)?1:0)-((K.KeyW||K.ArrowUp)?1:0);
 yaw+=((K.KeyQ?1:0)-(K.KeyE?1:0))*2*dt;
