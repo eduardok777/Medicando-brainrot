@@ -391,6 +391,7 @@ function bola3(r,c,x,y,z,p,sx=1,sy=1,sz=1){const m=new THREE.Mesh(new THREE.Sphe
 function tubo3(a,b,h,c,x,y,z,p){const m=new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,16),new THREE.MeshStandardMaterial({color:c,roughness:.7}));m.position.set(x,y,z);p.add(m);return m}
 const PARTES_=0,PARTES=[['Pele',[0xffd9b3,0xf1bd8f,0xc68642,0x8d5524,0x5c3317]],['Cabelo',[0x4a2c17,0x111111,0xe8c35a,0xb83b1e,0x2b7fff,0xff5fa8]],['Jaleco',[0xf6f8fa,0x222831,0x2b7fff,0xe8384f,0x1fb85a,0x7b3cff]],['Calça',[0x2b3a5c,0x111111,0x6b4423,0x8a93a0,0xe8384f]],['Chapéu',['Nenhum','Boné','Touca','Coroa','Cartola','Fone']],['Tênis',[0xe8384f,0x111111,0xffffff,0x2b7fff,0x1fb85a,0xffd21f]],['Mochila',['Nenhuma','Verde','Vermelha','Azul','Roxa']],['Óculos',['Nenhum','Escuro','Redondo','Rosa']],['Roupa',['Jaleco','Moletom','Camiseta','Terno']]];
 let look=[1,0,0,0,0,0,1,0];try{const s=JSON.parse(localStorage.getItem('medicando-visual'));if(Array.isArray(s))look=PARTES.map((q,i)=>q[1][s[i]]!==undefined?s[i]:look[i])}catch(e){}
+look=PARTES.map((q,i)=>q[1][look[i]]!==undefined?look[i]:0);
 function boneco(cor,lk=look){const g=new THREE.Group(),corpo=new THREE.Group(),[PELE,CAB,JAL,CAL]=lk.slice(0,4).map((v,i)=>PARTES[i][1][v]);g.add(corpo);
 if(lk[4]===1){tubo3(.3,.33,.2,0xe8384f,0,2.36,-.02,corpo);box(.38,.05,.28,0xe8384f,0,2.3,.34,corpo)}
 if(lk[4]===2){bola3(.34,0x1fb85a,0,2.3,-.03,corpo,1,.65,1);bola3(.09,0xffffff,0,2.54,-.03,corpo)}
@@ -750,7 +751,7 @@ g.visible=vivo(v);if(!g.visible)tiraBase(o);p.x+=dx*f;p.z+=dz*f;p.y+=(v.y-p.y)*f
 if(o.m)[2,3].forEach(i=>{g.userData.m[i].rotation.x=-2.9});
 if(vivo(v)&&v.b===minha&&id<user?.uid){const usadas=Object.values(outros).map(q=>q.v.b),livre=[0,1,2,3,4,5,6,7].find(b=>!usadas.includes(b));if(livre!==undefined){minha=livre;Object.values(outros).forEach(montaBase)}}}
 tRede+=dt;tVivo+=dt;const r=meuRef();if(!r||document.hidden||tRede<.2)return;tRede=0;
-const n2=v=>Math.round(v*100)/100,d={n:primeiroNome((user.displayName||'').split(' ')[0]),b:minha,x:n2(eu.position.x),y:n2(eu.position.y+alt),z:n2(eu.position.z),r:n2(eu.rotation.y),l:[...look,minhaPele()],k:carga?carga.m.userData.k:-1,m:carga?carga.m.userData.mt||0:0,s:bases[0].slots.slice(0,8).map(m=>m&&!m.userData.andando?[m.userData.k,m.userData.mt||0]:0)},txt=JSON.stringify(d);
+const n2=v=>Math.round(v*100)/100,d={n:primeiroNome((user.displayName||'').split(' ')[0]),b:minha,x:n2(eu.position.x),y:n2(eu.position.y+alt),z:n2(eu.position.z),r:n2(eu.rotation.y),l:[...PARTES.map((q,i)=>look[i]|0),minhaPele()],k:carga?carga.m.userData.k:-1,m:carga?carga.m.userData.mt||0:0,s:bases[0].slots.slice(0,8).map(m=>m&&!m.userData.andando?[m.userData.k,m.userData.mt||0]:0)},txt=JSON.stringify(d);
 if(txt===ultimoEnvio&&tVivo<5)return;if(!ultimoEnvio)r.onDisconnect().remove();ultimoEnvio=txt;tVivo=0;r.set({...d,t:firebase.database.ServerValue.TIMESTAMP}).catch(e=>diz('O servidor recusou: '+(e.code||e.message)))}
 
 // ===== TOPS GLOBAIS =====
