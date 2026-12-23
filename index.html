@@ -167,14 +167,14 @@ button{position:fixed;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;back
 <div id="evento"></div><div id="evicos"></div><div id="tut"><div id="tutTxt"></div><button id="tutProx">Próximo ➜</button><button id="tutFim">Pular tutorial</button></div><div id="seta"></div><button id="som">⚙️</button><button id="visual">🎨</button><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
 <button id="correr">🏃<br>Correr</button><button id="pular">⬆<br>Pular</button><div id="srv"></div><div id="joy"><div id="bola"></div></div>
 <script>
-function mostraErro(t){let d=document.getElementById('erro');if(!d){d=document.createElement('div');d.id='erro';d.style.cssText='position:fixed;left:8px;right:8px;top:30%;z-index:99;padding:12px;border-radius:12px;background:#fff;color:#b00020;font:15px system-ui;word-break:break-word';document.body.appendChild(d)}d.textContent='ERRO (mande um print): '+t}
-addEventListener('error',e=>mostraErro(e.message?e.message+' | linha '+e.lineno:'não carregou '+((e.target&&e.target.src)||'um arquivo')),true);
+function mostraErro(t){let d=document.getElementById('erro');if(!d){d=document.createElement('div');d.id='erro';d.onclick=()=>d.remove();d.style.cssText='position:fixed;left:8px;right:8px;top:30%;z-index:99;padding:12px;border-radius:12px;background:#fff;color:#b00020;font:15px system-ui;word-break:break-word';document.body.appendChild(d)}d.textContent='ERRO (mande um print): '+t}
+addEventListener('error',e=>(e.message==='Script error.'&&!e.lineno)||mostraErro(e.message?e.message+' | linha '+e.lineno:'não carregou '+((e.target&&e.target.src)||'um arquivo')),true);
 addEventListener('unhandledrejection',e=>mostraErro(String(e.reason&&e.reason.message||e.reason)));
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
+<script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(R.domElement);
