@@ -143,13 +143,17 @@ button{position:fixed;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;back
 #din .saldo{font-size:28px;line-height:1.15;color:#5dff3a;font-weight:700}
 #din .linha{font-size:14px;color:#ffe14d}
 #din small{font-size:12px;color:#fff}
-#evicos{position:fixed;right:8px;bottom:calc(224px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:3px;z-index:1}
-#evicos button{position:static;width:40px;height:40px;padding:0;font-size:21px;line-height:1;border-radius:12px;border:2px solid #fff5;background:#10151a99;opacity:.45}
-#evicos button.on{opacity:1;border-color:#fff;background:#1f9d2e;box-shadow:0 0 10px #8dff3a}
-@media(orientation:landscape){#evicos{bottom:calc(122px + env(safe-area-inset-bottom,0px));flex-wrap:wrap-reverse;flex-direction:column;max-height:150px}}
+#evicos{position:fixed;right:8px;bottom:calc(5px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;z-index:1}
+#evicos button{position:static;width:34px;height:34px;padding:0;font-size:19px;line-height:1;border-radius:10px;border:2px solid #8dff3a;background:#1f9d2e}
+#pular{bottom:calc(52px + env(safe-area-inset-bottom,0px))}
+@media(orientation:landscape){#inv{bottom:calc(46px + env(safe-area-inset-bottom,0px))}}
+#tut{position:fixed;left:14px;right:14px;top:36%;max-width:360px;margin:auto;z-index:4;display:none;background:#172033ee;border:3px solid #ffd21f;border-radius:18px;padding:10px 12px;text-align:center;color:#fff;font-size:16px;pointer-events:none}
+#tut button{position:static;pointer-events:auto;margin:8px 4px 0;padding:7px 14px;font-size:14px}
+#seta{position:fixed;z-index:5;display:none;font-size:46px;pointer-events:none;animation:pula .6s infinite alternate;filter:drop-shadow(0 2px 3px #000)}
+@keyframes pula{to{margin-top:-14px}}
 </style></head><body><div id="loja"></div>
 <div id="din" class="t"></div><div id="msg" class="t"></div>
-<div id="evento"></div><div id="evicos"></div><button id="som">⚙️</button><button id="visual">🎨</button><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
+<div id="evento"></div><div id="evicos"></div><div id="tut"><div id="tutTxt"></div><button id="tutProx">Próximo ➜</button><button id="tutFim">Pular tutorial</button></div><div id="seta"></div><button id="som">⚙️</button><button id="visual">🎨</button><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
 <button id="correr">🏃<br>Correr</button><button id="pular">⬆<br>Pular</button><div id="srv"></div><div id="joy"><div id="bola"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
@@ -478,9 +482,9 @@ if(o===b.cor){if(i===3)m.material.color.setHSL((performance.now()/4000+(m.positi
 else if(o===0x3b4252)m.material.color.setHex(s[2]);else if(o===0xd8262e)m.material.color.setHex(s[3])}}
 bases.forEach(b=>pintaBase(b,0));
 const FALAS=['pt-BR',1];
-function fala(k){if(mudo||!cfg.voz||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(TIPOS[k][0]);u.lang=FALAS[0];u.pitch=[.6,.5,1.1,1.6,1.8,.4,1.3,.7,1.5][k]??1;u.rate=1.05;u.volume=Math.min(1,.5*cfg.vol);speechSynthesis.cancel();speechSynthesis.speak(u)}
+function fala(k){comprou=true;if(mudo||!cfg.voz||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(TIPOS[k][0]);u.lang=FALAS[0];u.pitch=[.6,.5,1.1,1.6,1.8,.4,1.3,.7,1.5][k]??1;u.rate=1.05;u.volume=Math.min(1,.5*cfg.vol);speechSynthesis.cancel();speechSynthesis.speak(u)}
 function telaCfg(){const op=(q,l)=>'<div style="display:flex;flex-wrap:wrap;gap:6px">'+l.map(([v,t,on])=>`<button data-a="g_${q}_${v}" style="width:auto;flex:1 0 28%;margin:0;text-align:center;border:4px solid ${on?'#8dff3a':'#555'}">${t}</button>`).join('')+'</div>';
-return '<h2>⚙️ Configurações</h2><p>Pele da base</p>'+op('pele',PELES.map((s,i)=>[i,(liberada(i)?'':'🔒 ')+s[0],minhaPele()===i]))+'<p>Complete o índice Ouro, Diamante ou Rainbow para liberar a pele.</p><p>Efeitos e voz</p>'+op('mudo',[[0,'🔊 Ligado',!mudo],[1,'🔇 Mudo',mudo]])+'<p>Falar o nome do brain rot</p>'+op('voz',[[1,'Sim',cfg.voz],[0,'Não',!cfg.voz]])+'<p>Volume</p>'+op('vol',[[.5,'Baixo',cfg.vol===.5],[1,'Médio',cfg.vol===1],[2,'Alto',cfg.vol===2]])+'<p>Câmera</p>'+op('cam',[[.6,'Lenta',cfg.cam===.6],[1,'Normal',cfg.cam===1],[1.5,'Rápida',cfg.cam===1.5]])}
+return '<h2>⚙️ Configurações</h2><button data-a="w_1" style="text-align:center">❓ Ver o tutorial</button><p>Pele da base</p>'+op('pele',PELES.map((s,i)=>[i,(liberada(i)?'':'🔒 ')+s[0],minhaPele()===i]))+'<p>Complete o índice Ouro, Diamante ou Rainbow para liberar a pele.</p><p>Efeitos e voz</p>'+op('mudo',[[0,'🔊 Ligado',!mudo],[1,'🔇 Mudo',mudo]])+'<p>Falar o nome do brain rot</p>'+op('voz',[[1,'Sim',cfg.voz],[0,'Não',!cfg.voz]])+'<p>Volume</p>'+op('vol',[[.5,'Baixo',cfg.vol===.5],[1,'Médio',cfg.vol===1],[2,'Alto',cfg.vol===2]])+'<p>Câmera</p>'+op('cam',[[.6,'Lenta',cfg.cam===.6],[1,'Normal',cfg.cam===1],[1.5,'Rápida',cfg.cam===1.5]])}
 $('som').onclick=()=>abreMenu('s');
 function vestir(){const v=eu;eu=boneco(bases[0].cor);eu.position.copy(v.position);eu.rotation.copy(v.rotation);if(carga)eu.add(carga.m);S.remove(v);maoMola()}
 function diz(t){$('msg').textContent=t;aviso=3}
@@ -625,6 +629,7 @@ const rolagem=p.scrollTop;p.innerHTML=h;p.scrollTop=rolagem}
 $('loja').onclick=e=>{const alvo=e.target.closest('[data-a]'),a=alvo&&alvo.dataset.a;if(!a)return;if(a==='x'){menu=null;$('loja').style.display='none';return}const i=+a.slice(1),meu=bases[0];
 if(a==='r')renascer();
 if(a[0]==='i')abaInd=i;
+if(a[0]==='w'){menu=null;passo(0)}
 if(a[0]==='g'){const[,q,v]=a.split('_');if(q==='mudo')mudo=v==='1';else if(q==='pele'&&!liberada(+v))diz('Complete o índice '+PELES[+v][0]+' para liberar');else{cfg[q]=+v;som('comprar')}guardaCfg()}
 if(a[0]==='q'){look=PARTES.map(q=>Math.random()*q[1].length|0);vestir();try{localStorage.setItem('medicando-visual',JSON.stringify(look))}catch(e){}}
 if(a[0]==='z'){const[q,j]=a.slice(1).split('_').map(Number);look[q]=j;vestir();try{localStorage.setItem('medicando-visual',JSON.stringify(look))}catch(e){}}
@@ -786,6 +791,24 @@ azul.style.cssText='position:fixed;inset:0;pointer-events:none;display:none;back
 function submerso(dt){agua=ligado(6);azul.style.display=agua?'block':'none';
 if(agua&&(tBolha-=dt)<0){tBolha=.12;const b=new THREE.Mesh(new THREE.SphereGeometry(.08+Math.random()*.16,10,8),new THREE.MeshLambertMaterial({color:0xcff4ff,transparent:true,opacity:.5}));b.position.set(eu.position.x+Math.random()*16-8,eu.position.y,eu.position.z+Math.random()*16-8);S.add(b);bolhas.push(b)}
 for(let i=bolhas.length-1;i>=0;i--){const b=bolhas[i];b.position.y+=2.2*dt;if(!agua||b.position.y>eu.position.y+8){S.remove(b);bolhas.splice(i,1)}}}
+let tut=-1,tutIni=null,comprou=false;
+const flecha=new THREE.Group();{const mat=new THREE.MeshBasicMaterial({color:0xffd21f,depthTest:false});const c=new THREE.Mesh(new THREE.ConeGeometry(.8,1.2,12),mat),h=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,1.2,10),mat);c.rotation.x=Math.PI;h.position.y=1.1;c.renderOrder=h.renderOrder=9;flecha.add(c,h);flecha.visible=false;S.add(flecha)}
+const PASSOS=[
+['🕹️ Use o controle para andar',{el:'joy'},()=>Math.hypot(eu.position.x-tutIni.x,eu.position.z-tutIni.z)>5],
+['🛒 Siga a seta até a esteira, chegue perto de um brain rot e compre',{pos:()=>[0,eu.position.z]},()=>comprou],
+['🏠 Volte para a sua base',{pos:()=>[bases[0].x,bases[0].z]},()=>Math.abs(eu.position.x-bases[0].x)<4.5&&Math.abs(eu.position.z-bases[0].z)<4.5],
+['💵 Pise na placa verde na frente do brain rot para coletar o dinheiro',{pos:()=>{const i=Math.max(0,bases[0].slots.findIndex(m=>m)),v=vaga2(bases[0],i);return[v.px,v.pz]}},()=>grana>tutIni.g],
+['Aqui ficam a Loja, o Renascer, a sua Conta e o Índice',{el:'menu'}],
+['⚙️ muda as configurações e 🎨 cria o seu boneco. Bom jogo!',{el:'visual'}]];
+function passo(n){tut=n;tutIni={x:eu.position.x,z:eu.position.z,g:grana};if(n===1)comprou=false;if(n>=PASSOS.length){tut=-1;try{localStorage.setItem('medicando-tut','1')}catch(e){}}else $('tutTxt').textContent=(n+1)+'/'+PASSOS.length+' • '+PASSOS[n][0]}
+$('tutProx').onclick=()=>passo(tut+1);$('tutFim').onclick=()=>passo(PASSOS.length);
+try{if(!localStorage.getItem('medicando-tut'))setTimeout(()=>passo(0),2000)}catch(e){}
+function tutorial(){const ve=tut>=0&&!menu&&!show,s=$('seta');$('tut').style.display=ve?'block':'none';s.style.display='none';flecha.visible=false;if(!ve)return;
+const[,alvo,ok]=PASSOS[tut];if(ok&&ok()){som('comprar');passo(tut+1);return}
+if(alvo.el){const q=$(alvo.el).getBoundingClientRect(),baixo=q.top>innerHeight/2;s.style.display='block';s.textContent=baixo?'👇':'👆';s.style.left=(q.left+q.width/2-23)+'px';s.style.top=(baixo?q.top-58:q.bottom+16)+'px'}
+else{const[x,z]=alvo.pos(),longe=Math.hypot(x-eu.position.x,z-eu.position.z);flecha.visible=true;flecha.position.set(x,3.2+Math.sin(performance.now()/200)*.35,z);
+if(longe>4){const d=Math.atan2(x-eu.position.x,z-eu.position.z)-yaw;s.style.display='block';s.textContent='⬆️';s.style.left='calc(50% - 23px)';s.style.top='24%';s.style.transform='rotate('+(-d)+'rad)';return}}
+s.style.transform=''}
 function loop(agora){visual(.016);const dt=Math.min(.05,(agora-ant)/1000);ant=agora;golpe-=dt;
 if((aviso-=dt)<0)$('msg').textContent='';
 let x=jx+((K.KeyD||K.ArrowRight)?1:0)-((K.KeyA||K.ArrowLeft)?1:0),z=jy+((K.KeyS||K.ArrowDown)?1:0)-((K.KeyW||K.ArrowUp)?1:0);
@@ -804,7 +827,7 @@ const p2=P.y<-5?(Math.hypot(P.x+17,P.z-14)<3.5?MED:null):[LV,LI].find(l=>Math.hy
 chuvaFrutas(dt);if(perto===LI&&cicloVisto!==ciclo()){cicloVisto=ciclo();abre()}
 const on=lista();
 
-EV.forEach((n,i)=>{let b=$('evicos').children[i];if(!b){b=document.createElement('button');b.textContent=n.split(' ')[0];b.onclick=()=>diz(n+(ligado(i)?' (ligado agora)':' (desligado)'));$('evicos').append(b)}b.classList.toggle('on',ligado(i))});
+EV.forEach((n,i)=>{let b=$('evicos').children[i];if(!b){b=document.createElement('button');b.textContent=n.split(' ')[0];b.onclick=()=>diz(n+(ligado(i)?' (ligado agora)':' (desligado)'));$('evicos').append(b)}b.style.display=ligado(i)?'':'none'});
 $('evento').style.display=on.length?'block':'none';if(on.length){const s=Math.ceil((Math.max(...on.map(i=>ativos[i]))-agoraSrv())/1000);$('evento').textContent=(on.length===1?EV[on[0]]:'🔥 '+on.map(i=>EV[i].split(' ')[0]).join(' ')+' '+on.length+' eventos')+' • '+s+'s'}
 if((spawn-=dt)<0){spawn=4.5;if(fila.length){novaGosma(...fila.shift());esteira[esteira.length-1].userData.admin=true}else novaGosma()}
 esteira=esteira.filter(m=>{m.position.z+=2.5*dt;
@@ -870,6 +893,6 @@ C.updateMatrixWorld();const tela=ancora.clone().project(C),atras=tela.z>1;
 const tx=atras?innerWidth/2:Math.max(100,Math.min(innerWidth-100,(tela.x+1)/2*innerWidth)),ty=atras?innerHeight*.55:Math.max(230,Math.min(innerHeight-210,(1-tela.y)/2*innerHeight));
 $('pegar').style.left=$('aplicar').style.left=tx+'px';$('pegar').style.top=ty+'px';$('aplicar').style.top=ty+($('pegar').style.display==='block'?86:0)+'px';
 rede(dt);
-cena(dt);pintaBase(bases[0],minhaPele());bases.forEach(b=>{if(b.pele===3)pintaBase(b,3)});submerso(dt);vp-=(agua?9:22)*dt;alt=Math.max(0,alt+vp*dt);eu.position.y+=alt;R.render(S,C);eu.position.y-=alt;requestAnimationFrame(loop)}
+cena(dt);tutorial();pintaBase(bases[0],minhaPele());bases.forEach(b=>{if(b.pele===3)pintaBase(b,3)});submerso(dt);vp-=(agua?9:22)*dt;alt=Math.max(0,alt+vp*dt);eu.position.y+=alt;R.render(S,C);eu.position.y-=alt;requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script></body></html>
