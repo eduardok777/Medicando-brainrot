@@ -291,6 +291,7 @@ const{r,s,c}=estudio,o=molde(k).clone();pinta(o,k,mt);s.add(o);const b=new THREE
 c.position.set(m.x+d*.35,m.y+d*.18,m.z+d*.92);c.lookAt(m);r.render(s,c);s.remove(o);return fotos[id]=r.domElement.toDataURL()}
 function gosma(k,mt=0){const[n,,,base,s]=TIPOS[k],r=base*MUT[mt][1],g=new THREE.Group();const c=molde(k).clone(),f=Math.random()*9;pinta(c,k,mt);g.add(c);c.getObjectByName('base').onBeforeRender=()=>anima(k,c,f);
 if(k===0){const v=new THREE.Mesh(new THREE.SphereGeometry(.46,20,14),new THREE.MeshLambertMaterial({color:0xcfeeff,transparent:true,opacity:.22,depthWrite:false}));v.position.set(0,1.52,.16);v.scale.set(1,1,1.15);c.add(v)}
+if(mt===4||mt===5){const f=fruta(mt);f.position.y=new THREE.Box3().setFromObject(c).max.y+.2;g.add(f)}
 const t=etiqueta(mt?n+' • '+MUT[mt][0]:n,k,r);t.position.y=s+1.1;g.add(t);g.userData={k,t,mt};return g}
 
 function pessoa(cor){const g=new THREE.Group(),PELE=0xffd3a1,CAB=0x4a2c17;box(.82,.9,.48,0xffffff,0,1.18,0,g);box(.3,.8,.04,cor,0,1.22,.25,g);box(.86,.14,.52,0x24345c,0,.76,0,g);box(.18,.06,.03,0x1fb85a,.27,1.36,.26,g);box(.06,.18,.03,0x1fb85a,.27,1.36,.26,g);box(.6,.6,.2,0x1fb85a,0,1.25,-.34,g);
@@ -432,12 +433,27 @@ const MEDS=[['Pílula Verde','Comum',1.2,100],['Xarope Turbo','Comum',1.5,300],[
 const num=v=>v.toLocaleString('pt-BR');
 // mutação dos eventos
 const sorteia=()=>{const l=Object.keys(MUTEV).filter(i=>ligado(+i)).map(i=>MUTEV[i]);return l.length?l[Math.random()*l.length|0]:0};
-function daEvento(mt){const e=sorteia();return e&&Math.random()<.5&&MUT[e][1]>MUT[mt][1]?e:mt}
-let tMuta=8;
-function mutaBase(dt){if((tMuta-=dt)>0)return;tMuta=8;const meu=bases[0];meu.slots.forEach((m,i)=>{if(!m||m.userData.andando)return;const e=sorteia();if(!e||Math.random()>.25||MUT[e][1]<=MUT[m.userData.mt||0][1])return;
-const n=gosma(m.userData.k,e);n.userData.saldo=m.userData.saldo||0;n.userData.andando=false;
-if(m.userData.med>1){n.userData.med=m.userData.med;const c=new THREE.Group();box(.5,.16,.16,VD,0,0,0,c);box(.16,.5,.16,VD,0,0,0,c);c.position.y=TIPOS[m.userData.k][4]+1.8;n.add(c)}
-n.position.copy(m.position);n.rotation.copy(m.rotation);S.remove(m);S.add(n);meu.slots[i]=n;desc.add(m.userData.k);desc.add(m.userData.k+':'+e);diz(TIPOS[m.userData.k][0]+' pegou a mutação '+MUT[e][0]+'!')})}
+const daEvento=mt=>mt;
+const protos={},caindo=[];let tCai=0,tAlvo=0;
+function fruta(mt){if(!protos[mt]){const g=new THREE.Group(),peca=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);g.add(m);return m};
+if(mt===4){peca(new THREE.CylinderGeometry(.36,.06,.62,12),0xe8243c,0,0,0);peca(new THREE.SphereGeometry(.36,12,8),0xe8243c,0,.3,0).scale.y=.5;peca(new THREE.ConeGeometry(.3,.16,6),0x2fa83a,0,.5,0);
+for(const[x,y]of[[-.12,.12],[.14,.05],[0,-.08]])peca(new THREE.BoxGeometry(.05,.07,.05),0xffe27a,x,y,.33+y*.5)}
+else{const c=new THREE.CylinderGeometry(.55,.55,.32,18,1,false,0,Math.PI);c.rotateX(Math.PI/2);c.rotateZ(Math.PI/2);peca(c,0xf2b63d,0,-.2,0);
+for(let n=0;n<7;n++){const a=(n+.5)/7*Math.PI;peca(new THREE.SphereGeometry(.13,8,6),[0x3fbf3a,0x8a4a22,0xe8343c][n%3],Math.cos(a)*.52,Math.sin(a)*.52-.2,0)}}
+protos[mt]=g}return protos[mt].clone()}
+function trocaMutacao(m,e){const n=gosma(m.userData.k,e),k=m.userData.k;n.position.copy(m.position);n.rotation.copy(m.rotation);desc.add(k);
+const b=esteira.indexOf(m);if(b>=0){const tag=texto(TIPOS[k][2]?'$'+TIPOS[k][2]*MUT[e][1]:'GRÁTIS',MUT[e][2]);tag.position.y=TIPOS[k][4]+1.95;tag.scale.set(2.6,.65,1);n.add(tag);n.userData.preco=tag;S.remove(m);S.add(n);esteira[b]=n;return}
+const meu=bases[0],v=meu.slots.indexOf(m);if(v<0)return;n.userData.saldo=m.userData.saldo||0;n.userData.andando=false;
+if(m.userData.med>1){n.userData.med=m.userData.med;const c=new THREE.Group();box(.5,.16,.16,VD,0,0,0,c);box(.16,.5,.16,VD,0,0,0,c);c.position.y=TIPOS[k][4]+1.8;n.add(c)}
+S.remove(m);S.add(n);meu.slots[v]=n;desc.add(k+':'+e);diz(TIPOS[k][0]+' pegou a mutação '+MUT[e][0]+'!')}
+function chuvaFrutas(dt){const e=sorteia();tCai-=dt;tAlvo-=dt;
+if(e&&tCai<=0){tCai=.2;const f=fruta(e);f.position.set(Math.random()*36-18,14,Math.random()*52-26);S.add(f);caindo.push({f,chao:.3})}
+if(e&&tAlvo<=0){tAlvo=1.2;const l=[...esteira,...bases[0].slots.filter(m=>m&&!m.userData.andando)].filter(m=>MUT[m.userData.mt||0][1]<MUT[e][1]&&!caindo.some(q=>q.alvo===m));
+if(l.length){const alvo=l[Math.random()*l.length|0],f=fruta(e);f.position.set(alvo.position.x,alvo.position.y+11,alvo.position.z);S.add(f);caindo.push({f,alvo,e})}}
+for(let i=caindo.length-1;i>=0;i--){const q=caindo[i],a=q.alvo;q.f.position.y-=9*dt;q.f.rotation.y+=4*dt;
+if(a){q.f.position.x=a.position.x;q.f.position.z=a.position.z}
+if(q.f.position.y<=(a?a.position.y+TIPOS[a.userData.k][4]:q.chao)){S.remove(q.f);caindo.splice(i,1);if(a&&MUT[a.userData.mt||0][1]<MUT[q.e][1])trocaMutacao(a,q.e)}}}
+const fila=[];
 // estoque da farmácia
 const REPOE=300000,ciclo=()=>Math.floor(agoraSrv()/REPOE);
 let comprado={c:0,q:{}},cicloVisto=0;try{comprado=JSON.parse(localStorage.getItem('medicando-estoque'))||comprado}catch(e){}
@@ -506,7 +522,7 @@ firebase.initializeApp(CONFIG);db=firebase.database();
 db.ref('.info/serverTimeOffset').on('value',s=>desvio=s.val()||0);
 let remoto=false;db.ref('jogo/eventos').on('value',s=>{const v={};for(const[i,f]of Object.entries(s.val()||{}))if(EV[i]&&f>agoraSrv())v[i]=f;const tem_=Object.keys(v).length>0;if(tem_){ativos=v;diz('Evento do admin!')}else if(remoto){ativos={};prox=120}remoto=tem_;if(menu==='a')abre()});
 let primeiro=true,ultimoSpawn='';
-db.ref('jogo/spawn').on('value',s=>{const p=s.val(),id=p?p.id:'';if(!primeiro&&p&&id!==ultimoSpawn&&TIPOS[p.k]){const mt=MUT[p.mt]?p.mt:0;novaGosma(p.k,mt);diz('Um admin spawnou '+TIPOS[p.k][0]+(mt?' '+MUT[mt][0]:'')+'!')}primeiro=false;ultimoSpawn=id});
+db.ref('jogo/spawn').on('value',s=>{const p=s.val(),id=p?p.id:'';if(!primeiro&&p&&id!==ultimoSpawn&&TIPOS[p.k]){const mt=MUT[p.mt]?p.mt:0;fila.push([p.k,mt]);diz('Admin: '+TIPOS[p.k][0]+(mt?' '+MUT[mt][0]:'')+' vai vir na esteira!')}primeiro=false;ultimoSpawn=id});
 db.ref('jogo/remedios').on('value',s=>{extras=s.val()||{};const antes={};MEDS.forEach((m,i)=>antes[m[0]]=tem[i]);MEDS.splice(7);
 Object.values(extras).forEach(r=>MEDS.push([limpo(r.nome),'Especial',+r.x,+r.preco]));tem=MEDS.map(m=>antes[m[0]]??pend[m[0]]??0);sel=null;invAntes=null;abre()});
 firebase.auth().onAuthStateChanged(u=>{if(ouvindo)ouvindo.off();ouvindo=null;user=u;cargo=null;admins={};
@@ -619,11 +635,11 @@ if(P.y<-5){P.x=Math.max(-19,Math.min(-6.6,P.x));P.z=Math.max(7.6,Math.min(20.4,P
 if(tubo){tubo.rotation.y+=dt*2;if((tTubo-=dt)<0){S.remove(tubo);tubo=null}}
 const p2=P.y<-5?(Math.hypot(P.x+17,P.z-14)<3.5?MED:null):[LV,LI].find(l=>Math.hypot(P.x-l.x,P.z-l.z)<2.8)||null;if(p2!==perto){perto=p2;abre()}
 
-mutaBase(dt);if(perto===LI&&cicloVisto!==ciclo()){cicloVisto=ciclo();abre()}
+chuvaFrutas(dt);if(perto===LI&&cicloVisto!==ciclo()){cicloVisto=ciclo();abre()}
 const on=lista();
 if(!on.length){if((prox-=dt)<0){comeca();prox=120}}else prox=Math.max(prox,120);
 $('evento').style.display=on.length?'block':'none';if(on.length){const s=Math.ceil((Math.max(...on.map(i=>ativos[i]))-agoraSrv())/1000);$('evento').textContent=(on.length===1?EV[on[0]]:'🔥 '+on.map(i=>[...EV[i]][0]).join(' ')+' '+on.length+' eventos')+' • '+s+'s'}
-if((spawn-=dt)<0){spawn=2.5;novaGosma()}
+if((spawn-=dt)<0){spawn=4.5;if(fila.length)novaGosma(...fila.shift());else novaGosma()}
 esteira=esteira.filter(m=>{m.position.z+=2.5*dt;
 if(m.position.z>57){S.remove(m);return false}return true});
 
