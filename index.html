@@ -1158,8 +1158,8 @@ function fechaModal(){tela2='';modal._h='';modal.style.display='none'}
 const lojaNatal=()=>abreModal('natal','<h3>🎁 Loja de presentes</h3><p>Você tem '+natal+' presentes</p>'+PREMIOS.map(([k,m,p],i)=>`<button data-m="p${i}">${TIPOS[k][0]} ${MUT[m][0]}<br>${p} 🎁</button>`).join(''));
 let natalFim=0,ouveNatal=false;
 const tPlaca=document.createElement('canvas');tPlaca.width=512;tPlaca.height=448;const texPlaca=new THREE.CanvasTexture(tPlaca);
-box(.4,6.4,7,0x34414a,21.2,4.4,14);for(const d of[-2.8,2.8])box(.4,1.4,.5,0x34414a,21.2,.7,14+d);
-const placaNoel=new THREE.Mesh(new THREE.PlaneGeometry(6.4,5.6),new THREE.MeshBasicMaterial({map:texPlaca}));placaNoel.position.set(20.95,4.4,14);placaNoel.rotation.y=-Math.PI/2;S.add(placaNoel);
+box(7.6,6.6,.4,0x34414a,0,8.4,-56.4);for(const x of[-3.7,3.7])box(.4,5.2,.4,0x34414a,x,2.6,-56.4);
+const placaNoel=new THREE.Mesh(new THREE.PlaneGeometry(6.4,5.6),new THREE.MeshBasicMaterial({map:texPlaca}));placaNoel.position.set(0,8.4,-56.15);placaNoel.scale.setScalar(1.1);S.add(placaNoel);
 let textoPlaca='';
 function pintaPlaca(on,tempo){if(textoPlaca===on+tempo)return;textoPlaca=on+tempo;const g=tPlaca.getContext('2d');g.fillStyle='#2bb51c';g.fillRect(0,0,512,448);g.fillStyle='#076b0c';g.fillRect(16,16,480,190);g.fillRect(96,226,320,206);g.textAlign='center';g.textBaseline='middle';
 const t=(s,y,px,cor)=>{g.font='700 '+px+'px Fredoka,system-ui';g.lineWidth=10;g.lineJoin='round';g.strokeStyle='#111';g.strokeText(s,256,y,470);g.fillStyle=cor;g.fillText(s,256,y,470)};
