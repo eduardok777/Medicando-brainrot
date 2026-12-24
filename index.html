@@ -203,6 +203,10 @@ button{position:fixed;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;back
 #chatLista b{color:#ffd21f}#chat #chatLista button{padding:0 6px;margin-left:6px;font-size:11px}
 #chatForm{display:flex;gap:6px;margin:0}#chatTxt{flex:1;min-width:0;font-size:16px;padding:6px;border-radius:10px;border:0;user-select:text;-webkit-user-select:text}
 #recado{display:none;position:fixed;left:12px;right:12px;top:22%;z-index:8;pointer-events:none;text-align:center;padding:14px;border-radius:18px;background:#7b3cffee;border:4px solid #ffd21f;color:#fff;font-weight:700;font-size:20px;overflow-wrap:anywhere}
+@media(orientation:landscape){#bchat{left:220px;top:calc(16px + env(safe-area-inset-top,0px))}#chat{left:150px;top:calc(68px + env(safe-area-inset-top,0px))}}
+#evento{display:none!important}
+#evicos button{width:40px;height:48px;line-height:1.1}
+#evicos small{display:block;font-size:11px;color:#fff}
 </style></head><body><div id="loja"></div>
 <div id="din" class="t"></div><div id="msg" class="t"></div>
 <div id="evento"></div><div id="evicos"></div><div id="tut"><div id="tutTxt"></div><button id="tutProx">Próximo ➜</button><button id="tutFim">Pular tutorial</button></div><div id="seta"></div><button id="som">⚙️</button><button id="visual">🎨</button><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
@@ -509,7 +513,7 @@ compradas[id]={t,eu:true};minhasCompras=minhasCompras.filter(c=>t-c[3]<60000).co
 caminhar(id,m,true,bases[0],preco);desc.add(k);if(baseDe(mt))desc.add(k+':'+baseDe(mt));som('comprar');fala(k);diz(TIPOS[k][0]+' está indo para a sua base')};
 const doAdmin={};
 let viagem=[],compradas={},minhasCompras=[],ultimoN=0,salaEsteira=null;
-function caminhar(id,m,eu_,b,preco){viagem.push({id,m,eu:eu_,b,preco,rota:[[b.x<0?-7:7,b.z],[b.x<0?-9.5:9.5,b.z]]})}
+function caminhar(id,m,eu_,b,preco){viagem.push({id,m,eu:eu_,b,preco,rota:[[b.x<0?-7:7,b.z],[b.x<0?-11:11,b.z]]})}
 function outraCompra([id,k,mt,t],rel,nome){const ja=compradas[id];if(!TIPOS[k]||rel<0||rel>7||agoraSrv()-t>60000||(ja&&ja.t>=t))return;
 const v=viagem.find(q=>q.id===id);if(ja&&ja.eu){if(!v)return;grana+=v.preco;diz(nome+' comprou por cima! Seu dinheiro voltou')}
 compradas[id]={t,eu:false};let m=v?v.m:esteira.find(e=>e.userData.id===id);viagem=viagem.filter(q=>q.id!==id);esteira=esteira.filter(e=>e!==m);
@@ -520,7 +524,7 @@ const agora=agoraSrv(),n=Math.floor(agora/4500);
 for(let i=Math.max(ultimoN+1,n-10);i<=n;i++){const id='n'+i,z=-56+2.5*(agora-i*4500)/1000;if(compradas[id]||z>57)continue;const u=[0,1,2,3].map(j=>acaso(i,500+j+((srv??0)+1)*11)),a=doAdmin[i];novaGosma(a&&a.k,a&&a.mt,u);const m=esteira[esteira.length-1];if(a)m.userData.admin=true;m.userData.id=id;m.position.z=z}
 ultimoN=n;
 esteira=esteira.filter(m=>{m.position.z+=2.5*dt;if(m.position.z>57){S.remove(m);return false}return true});
-viagem=viagem.filter(q=>{const[x,z]=q.rota[0],m=q.m,dx=x-m.position.x,dz=z-m.position.z,d=Math.hypot(dx,dz),passada=4*dt;m.rotation.y=Math.atan2(dx,dz);
+viagem=viagem.filter(q=>{const[x,z]=q.rota[0],m=q.m,dx=x-m.position.x,dz=z-m.position.z,d=Math.hypot(dx,dz),passada=1.8*dt;m.rotation.y=Math.atan2(dx,dz);
 if(d>passada){m.position.x+=dx/d*passada;m.position.z+=dz/d*passada;return true}m.position.x=x;m.position.z=z;q.rota.shift();if(q.rota.length)return true;
 if(q.eu){if(m.userData.preco){m.remove(m.userData.preco);m.userData.preco=null}guardar(bases[0],m);diz('Seu brainrot chegou!')}else S.remove(m);return false})}
 const andarEu=()=>Math.max(0,Math.round(eu.position.y/H));
@@ -701,8 +705,9 @@ function comeca(){ultimo=(ultimo+1)%EV.length;ativos[ultimo]=agoraSrv()+40000;di
 const up=[0,0,0],desc=new Set();
 const UP=[['👟 Tênis turbo','Ande mais rápido','R$ 4,90'],['🧲 Coletor automático','O dinheiro vem sozinho','R$ 9,90'],['💰 Dinheiro em dobro','Seus brinholts rendem 2x','R$ 19,90']];
 let abaInd=0;
+const PASSES=['tenis','coletor','dobro'],passes={};try{Object.assign(passes,JSON.parse(localStorage.getItem('medicando-passes')))}catch(e){}
 function telaMenu(){let h='<button class="x" data-a="x">Fechar</button>';
-if(menu==='l'){h+='<h2>🛒 Loja</h2>';UP.forEach(([n,d,pr],i)=>h+=`<button data-a="u${i}"><b>Em breve</b>${n}<small>${d}</small></button>`);h+='<p>Esses itens ainda não estão à venda.</p>'}
+if(menu==='l'){h+='<h2>🛒 Loja</h2>';UP.forEach(([n,d,pr],i)=>h+=`<button data-a="u${i}"><b>${passes[PASSES[i]]?'✅ Ativo':'Em breve'}</b>${n}<small>${d}</small></button>`);h+='<p>Esses itens ainda não estão à venda.</p>'}
 else if(menu==='r'&&renasc>=MAXREN){h+=`<h2>🔄 RENASCIMENTO MÁXIMO</h2><p>Você chegou aos <b>21 slots</b>.</p><p>Dinheiro: <b>x${bonus().toLocaleString('pt-BR')}</b></p>`}
 else if(menu==='r'){const f=Math.min(100,Math.floor(grana/custo()*100)),s=n=>Math.min(8+n,21);h+=`<h2>🔄 Renascimento ${renasc+1}</h2><p>Dinheiro: x${bonus().toLocaleString('pt-BR')} → <b>x${(bonus()+.5).toLocaleString('pt-BR')}</b></p><p>Slots: ${s(renasc)} → <b>${s(renasc+1)}</b></p><p>Precisa de $${custo().toLocaleString('pt-BR')}</p><div style="height:14px;background:#232b33;border-radius:8px"><div style="height:100%;width:${f}%;background:#8dff3a;border-radius:8px"></div></div><p>Você perde só o dinheiro. Os brinholts e os remédios continuam.</p><button data-a="r">Renascer agora</button>`}
 else if(menu==='a')h+=telaAdmin();
@@ -741,7 +746,7 @@ if(a[0]==='n'){menu=null;pedeApelido()}
 if(a[0]==='g'){const[,q,v]=a.split('_');if(q==='mudo')mudo=v==='1';else if(q==='pele'&&!liberada(+v))diz('Complete o índice '+PELES[+v][0]+' para liberar');else{cfg[q]=+v;som('comprar')}guardaCfg()}
 if(a[0]==='q'){look=PARTES.map(q=>Math.random()*q[1].length|0);vestir();try{localStorage.setItem('medicando-visual',JSON.stringify(look))}catch(e){}}
 if(a[0]==='z'){const[q,j]=a.slice(1).split('_').map(Number);look[q]=j;vestir();try{localStorage.setItem('medicando-visual',JSON.stringify(look))}catch(e){}}
-if(a[0]==='u')diz('Em breve!');
+if(a[0]==='u')diz(passes[PASSES[+a.slice(1)]]?'Você já tem este passe':'Em breve!');
 if(a[0]==='m'){const[s,j]=a.slice(1).split('_').map(Number),m=meu.slots[s];if(m&&tem[j]>0&&MEDS[j][2]>(m.userData.med||1)){{som('medicar');tem[j]--;m.userData.med=MEDS[j][2];selo(m);if(tubo)S.remove(tubo);tubo=gosma(m.userData.k,m.userData.mt);tubo.remove(tubo.userData.t);tubo.position.set(-17,Y+.9,14);S.add(tubo);selo(tubo,m.userData.med);animaRemedio(tubo,j);menu=null;perto=null;$('loja').style.display='none';tTubo=6;diz('Medicada! Agora rende '+num(m.userData.med)+'x')}}}
 if(a[0]==='v'){const m=meu.slots[i];if(m&&!m.userData.andando){grana+=Math.floor(m.userData.saldo||0)+Math.round(venda(m.userData.k)*MUT[m.userData.mt||0][1]*(m.userData.med||1));S.remove(m);meu.slots[i]=null;diz('Vendido!');som('vender')}}
 if(a[0]==='c'){if(estoque(i)<1)diz('Esgotado! Espere repor');else if(grana<MEDS[i][3])diz('Dinheiro insuficiente');else{grana-=MEDS[i][3];tem[i]++;baixaEstoque(i);som('comprar')}}
@@ -757,6 +762,7 @@ const DONO='RNnHgJekQtNgqa43ELpggZwBV3v2';
 let db=null,user=null,cargo=null,admins={},extras={},ouvindo=null,desvio=0;
 const limpo=t=>String(t).replace(/[<>&"'`]/g,'').slice(0,30);
 const agoraSrv=()=>Date.now()+desvio;
+let presentesDe=null;
 function redesenha(){$('bev').innerHTML=cargo?'👑<small>Admin</small>':'🔐<small>'+(user?'Conta':'Entrar')+'</small>';if(menu==='a')abre()}
 if(CONFIG.apiKey&&CONFIG.databaseURL&&window.firebase){
 firebase.initializeApp(CONFIG);db=firebase.database();
@@ -767,10 +773,16 @@ if(p.n*4500>agoraSrv())diz('Admin: '+TIPOS[p.k][0]+' vai vir na esteira!')});
 db.ref('jogo/estoque').on('value',s=>{const v=s.val()||{};reposto={};Object.keys(v).forEach(k=>reposto[k]=v[k]);if(menu!=='a')abre()});
 db.ref('jogo/remedios').on('value',s=>{extras=s.val()||{};const antes={};MEDS.forEach((m,i)=>antes[m[0]]=tem[i]);MEDS.splice(7);
 Object.values(extras).forEach(r=>MEDS.push([limpo(r.nome),'Especial',+r.x,+r.preco]));tem=MEDS.map(m=>antes[m[0]]??pend[m[0]]??0);sel=null;invAntes=null;abre()});
-firebase.auth().onAuthStateChanged(u=>{if(ouvindo)ouvindo.off();ouvindo=null;user=u;cargo=null;admins={};
+firebase.auth().onAuthStateChanged(u=>{if(ouvindo)ouvindo.off();ouvindo=null;user=u;cargo=null;admins={};if(presentesDe){db.ref('jogo/presentes/'+presentesDe).off();presentesDe=null}if(u){presentesDe=u.uid;ouvePresentes(u.uid)}
 if(u){if(u.uid===DONO){cargo='dono';ouvindo=db.ref('admins');ouvindo.on('value',s=>{admins=s.val()||{};redesenha()})}
 else{ouvindo=db.ref('admins/'+u.uid);ouvindo.on('value',s=>{cargo=s.exists()?'mod':null;redesenha()})}}redesenha()})}
 $('bev').onclick=()=>abreMenu('a');
+function ouvePresentes(uid){db.ref('jogo/presentes/'+uid).on('child_added',s=>{const p=s.val();if(!p||agoraSrv()-p.t>86400000)return;
+let ja=[];try{ja=JSON.parse(localStorage.getItem('medicando-presentes'))||[]}catch(e){}if(ja.includes(s.key))return;
+if(p.tipo==='din'&&p.v>0){grana+=+p.v;diz('🎁 Você ganhou $'+(+p.v).toLocaleString('pt-BR')+'!')}else if(PASSES.includes(p.v)){passes[p.v]=true;diz('🎁 Você ganhou o passe '+UP[PASSES.indexOf(p.v)][0]+'!')}else return;
+try{localStorage.setItem('medicando-presentes',JSON.stringify(ja.concat(s.key).slice(-200)));localStorage.setItem('medicando-passes',JSON.stringify(passes))}catch(e){}som('coletar');salva()})}
+function dar(tipo,v){const quem=$('pQuem').value,ids=quem==='todos'?[user.uid,...Object.keys(outros)]:[quem];
+Promise.all(ids.map(id=>db.ref('jogo/presentes/'+id).push({tipo,v,t:firebase.database.ServerValue.TIMESTAMP}))).then(()=>diz('Presente enviado!')).catch(()=>diz('Sem permissão ou sem internet'))}
 function telaAdmin(){
 if(!db)return '<h2>🔐 Conta</h2><p>O modo online ainda não foi configurado.</p>';
 if(!user)return '<h2>🔐 Entrar</h2><button data-adm="entrar">Entrar com Google</button>';
@@ -781,6 +793,7 @@ h+=sec('📢 Falar com todos','<input id="aR" maxlength="120" placeholder="E aí
 h+=sec('🎉 Eventos','<div class="tres">'+[60,300,600].map(d=>bt('dur',d,d/60+' min',d===dur?'on':'')).join('')+'</div><div class="dois">'+EV.map((n,i)=>bt('ev',i,`<i>${n.split(' ')[0]}</i>${n.slice(n.indexOf(' ')+1)}`,ligado(i)?'card on':'card')).join('')+'</div>'+bt('todos','','🔥 ADMIN ABUSE','abuso')+bt('parar','','Parar todos','sec'));
 h+=sec('🐊 Spawnar na esteira','<select id="aK">'+TIPOS.map((t,k)=>`<option value="${k}">${t[0]} (${RAROS[k][0]})</option>`).join('')+'</select><select id="aT">'+MUT.slice(0,4).map((m,i)=>`<option value="${i}">${m[0]} (${m[1]}x)</option>`).join('')+'</select><p>Mutações de evento (pode marcar várias)</p>'+EVM.map((x,i)=>`<label style="display:block;text-align:left;padding:5px"><input type="checkbox" id="aE${i}" style="width:auto"> ${MUT[x][0]} (+${MUT[x][1]}x)</label>`).join('')+bt('spawn','','Spawnar','ok'));
 h+=sec('💊 Novo remédio','<p>📦 Colocar no estoque (todos os jogadores)</p><select id="aEst">'+MEDS.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('')+'</select><input id="aQ" type="number" placeholder="Quantidade (1 a 50)">'+bt('estq','','Colocar no estoque','ok')+Object.entries(extras).map(([id,r])=>bt('tiramed',limpo(id),'🗑️ '+limpo(r.nome),'sec')).join(''))}
+if(cargo==='dono')h+=sec('🎁 Presentes','<p>Para quem (jogadores do seu servidor)</p><select id="pQuem"><option value="'+user.uid+'">Eu</option>'+Object.entries(outros).map(([id,o])=>`<option value="${limpo(id)}">${limpo(o.v.n)}</option>`).join('')+'<option value="todos">Todos do servidor</option></select><input id="pDin" type="number" placeholder="Quanto dinheiro">'+bt('dardin','','💵 Dar dinheiro','ok')+'<select id="pPass">'+UP.map((u,i)=>`<option value="${PASSES[i]}">${u[0]}</option>`).join('')+'</select>'+bt('darpass','','🎟️ Dar Game Pass','ok'));
 if(cargo==='dono')h+=sec('🛡️ Moderadores','<input id="aU" placeholder="ID do moderador"><input id="aM" placeholder="Apelido">'+bt('addmod','','Adicionar','ok')+'<p>📋 Lista de moderadores ('+Object.keys(admins).length+')</p>'+(Object.entries(admins).map(([id,n],i)=>`<p style="margin:8px 0 0;word-break:break-all"><b>${i+1}. 🛡️ ${limpo(nomeDe(id)||n)}</b><br><small>${limpo(id)}</small></p>`+bt('tiramod',limpo(id),'🗑️ Remover '+limpo(nomeDe(id)||n),'sec')).join('')||'<p>Nenhum moderador ainda.</p>'));
 return h+sec('👤 Conta',`<p class="id">Seu ID: ${user.uid}</p>`+bt('sair','','Sair da conta','sec'))}
 $('loja').addEventListener('click',e=>{const b=e.target.closest('[data-adm]');if(!b||!db)return;const a=b.dataset.adm,v=b.dataset.v,val=id=>$(id).value.trim();
@@ -788,6 +801,8 @@ const ok=p=>p.then(()=>diz('Feito!')).catch(()=>diz('Sem permissão ou sem inter
 if(a==='entrar')firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>diz('Não deu para entrar'));
 if(a==='sair'){sai();srv=null;firebase.auth().signOut()}
 if(a==='dur'){dur=+v;abre()}
+if(a==='dardin'){const q=Math.floor(+val('pDin'));if(!(q>0&&q<=1e15))return diz('Digite um valor');dar('din',q)}
+if(a==='darpass')dar('pass',val('pPass'));
 if(a==='recado'){const m=val('aR').slice(0,120);if(!m)return diz('Escreva o recado');const d={uid:user.uid,n:limpo(nomeJogador())||'Admin',m,t:firebase.database.ServerValue.TIMESTAMP};ok(db.ref('jogo/aviso').set(d).then(()=>{$('aR')&&($('aR').value='')}))}
 if(a==='ev'){const ref=db.ref('jogo/eventos/'+v);ok(ligado(+v)?ref.remove():ref.set(agoraSrv()+dur*1000))}
 if(a==='todos')ok(db.ref('jogo/eventos').set(EV.map(()=>agoraSrv()+dur*1000)));
@@ -978,7 +993,7 @@ yaw+=((K.KeyQ?1:0)-(K.KeyE?1:0))*2*dt;
 {const k=Math.min(1,dt*12);ax+=(x-ax)*k;az+=(z-az)*k;x=ax;z=az}const d=Math.hypot(x,z);passo(eu,d>.1);
 {const u=eu.userData;u.ergue=carga?Math.min(1,(u.ergue||0)+dt*2.2):0;if(carga){const e=u.ergue;[2,3].forEach(i=>{u.m[i].rotation.x=-.9-2*e;u.m[i].userData.d.rotation.x=-.15});carga.m.position.set(0,.7+1.8*e,.85*(1-e));u.corpo.rotation.x=(1-e)*.45}}
 if(pe)pe.visible=!carga;if(usaMola&&!carga){const a=eu.userData.m[2];a.rotation.x=-1.35;a.userData.d.rotation.x=-.1}
-if(d>.1){const v=(carga?6:9)*(usaMola?1.7:1)*(agua?.55:1)*dt/Math.max(1,d),s=Math.sin(yaw),c=Math.cos(yaw),mx=-z*s-x*c,mz=-z*c+x*s;const ax=eu.position.x,az=eu.position.z;let nx=Math.max(-21,Math.min(21,ax+mx*v)),nz=Math.max(-57,Math.min(57,az+mz*v));if(Math.abs(eu.position.y)<1){if(!passa(ax,az,nx,az))nx=ax;if(!passa(nx,az,nx,nz))nz=az}eu.position.x=nx;eu.position.z=nz;eu.rotation.y=Math.atan2(mx,mz)}
+if(d>.1){const v=(carga?6:9)*(usaMola?1.7:1)*(passes.tenis?1.4:1)*(agua?.55:1)*dt/Math.max(1,d),s=Math.sin(yaw),c=Math.cos(yaw),mx=-z*s-x*c,mz=-z*c+x*s;const ax=eu.position.x,az=eu.position.z;let nx=Math.max(-21,Math.min(21,ax+mx*v)),nz=Math.max(-57,Math.min(57,az+mz*v));if(Math.abs(eu.position.y)<1){if(!passa(ax,az,nx,az))nx=ax;if(!passa(nx,az,nx,nz))nz=az}eu.position.x=nx;eu.position.z=nz;eu.rotation.y=Math.atan2(mx,mz)}
 const P=eu.position,naPorta=Math.abs(P.x-PX)<1.1&&Math.abs(P.z-PZ)<1.1;
 if(!naPorta)noPortal=false;else if(!noPortal){noPortal=true;if(carga&&carga.de!==bases[0])diz('Guarde o brinholt roubado antes de usar a passagem');else if(P.y<-5){P.y=0;yaw=Math.PI/2}else{P.y=Y;yaw=-Math.PI/2;diz('Sala de medicamento: chegue na máquina')}}
 if(P.y>1){P.x=Math.max(meuB.x-4.6,Math.min(meuB.x+4.6,P.x));P.z=Math.max(meuB.z-4.6,Math.min(meuB.z+4.6,P.z))}
@@ -989,7 +1004,7 @@ const p2=P.y<-5?(Math.hypot(P.x+17,P.z-14)<3.5?MED:null):[LV,LI].find(l=>Math.hy
 chuvaFrutas(dt);if(perto===LI&&cicloVisto!==ciclo()){cicloVisto=ciclo();abre()}
 const on=lista();
 
-EV.forEach((n,i)=>{let b=$('evicos').children[i];if(!b){b=document.createElement('button');b.textContent=n.split(' ')[0];b.onclick=()=>diz(n+(ligado(i)?' (ligado agora)':' (desligado)'));$('evicos').append(b)}b.style.display=ligado(i)?'':'none'});
+EV.forEach((n,i)=>{let b=$('evicos').children[i];if(!b){b=document.createElement('button');b.textContent=n.split(' ')[0];b.onclick=()=>diz(n+(ligado(i)?' (ligado agora)':' (desligado)'));$('evicos').append(b)}b.style.display=ligado(i)?'':'none';if(ligado(i)){const t=n.split(' ')[0]+'<small>'+Math.max(0,Math.ceil((ativos[i]-agoraSrv())/1000))+'s</small>';if(b._t!==t){b._t=t;b.innerHTML=t}}});
 $('evento').style.display=on.length?'block':'none';if(on.length){const s=Math.ceil((Math.max(...on.map(i=>ativos[i]))-agoraSrv())/1000);$('evento').textContent=(on.length===1?EV[on[0]]:'🔥 '+on.map(i=>EV[i].split(' ')[0]).join(' ')+' '+on.length+' eventos')+' • '+s+'s'}
 esteiraOnline(dt);
 
@@ -1012,7 +1027,8 @@ for(const o of bots){
 
 let renda=0,caixa=0;meu.slots.forEach((m,i)=>{const s=rotulos[i];if(!m){s.visible=false;return}
 if(m.userData.andando){s.visible=false;caminha(meu,m,dt);return}
-const r=TIPOS[m.userData.k][3]*MUT[m.userData.mt||0][1]*(m.userData.med||1)*bonus()*(ligado(0)?5:1),v=vaga2(meu,i);renda+=r;m.userData.saldo=(m.userData.saldo||0)+r*dt;
+const r=TIPOS[m.userData.k][3]*MUT[m.userData.mt||0][1]*(m.userData.med||1)*bonus()*(ligado(0)?5:1)*(passes.dobro?2:1),v=vaga2(meu,i);renda+=r;m.userData.saldo=(m.userData.saldo||0)+r*dt;
+if(passes.coletor&&m.userData.saldo>=1){const q=Math.floor(m.userData.saldo);grana+=q;m.userData.saldo-=q}
 if((P.y>-5&&Math.abs(P.y-v.y)<1&&Math.abs(P.x-v.px)<.8&&Math.abs(P.z-v.pz)<.7)&&m.userData.saldo>=1){const q=Math.floor(m.userData.saldo);grana+=q;m.userData.saldo-=q;if(performance.now()-ultSom>400){ultSom=performance.now();som('coletar')}if(q>r)diz('+$'+q.toLocaleString('pt-BR'))}
 s.visible=true;escreve(s,'$'+Math.floor(m.userData.saldo).toLocaleString('pt-BR'));caixa+=m.userData.saldo});
 const $$=v=>'$'+Math.floor(v).toLocaleString('pt-BR',{notation:'compact',maximumFractionDigits:2});
@@ -1024,7 +1040,7 @@ andares.forEach((g,a)=>g.visible=!dentro||a<=meuAndar);
 meu.slots.forEach((m,i)=>{if(!m)return;const a=m.userData.andando?andarDe(i)&&Math.round(m.userData.y/H):andarDe(i);m.visible=!dentro||a<=meuAndar;m.userData.t.visible=!dentro||a===meuAndar;if(dentro&&a!==meuAndar)rotulos[i].visible=false});
 const noElev=Math.hypot(P.x-EX,P.z-EZ)<1&&P.y>-5;
 $('sobe').style.display=noElev&&meuAndar<maxAndar()?'block':'none';$('desce').style.display=noElev&&meuAndar>0?'block':'none';
-alvoCompra=null;if(!carga&&Math.abs(P.y)<1){let perto2=4;for(const m of esteira){const q=m.position.distanceTo(P);if(q<perto2){perto2=q;alvoCompra=m}}for(const v of viagem){const q=v.m.position.distanceTo(P);if(!v.eu&&q<perto2){perto2=q;alvoCompra=v.m}}}
+alvoCompra=null;if(!carga&&Math.abs(P.y)<1){let perto2=4;for(const m of esteira){const q=m.position.distanceTo(P);if(q<perto2){perto2=q;alvoCompra=m}}for(const v of viagem){const q=v.m.position.distanceTo(P);const f=v.rota[v.rota.length-1];if(!v.eu&&q<perto2&&Math.hypot(f[0]-v.m.position.x,f[1]-v.m.position.z)>2){perto2=q;alvoCompra=v.m}}}
 const bc=$('comprar');bc.style.display=alvoCompra?'block':'none';if(alvoCompra){const k=alvoCompra.userData.k,t='Comprar '+TIPOS[k][0]+(alvoCompra.userData.mt?' '+MUT[alvoCompra.userData.mt][0]:'')+'\n'+(TIPOS[k][2]?'$'+Math.round(TIPOS[k][2]*MUT[alvoCompra.userData.mt][1]).toLocaleString('pt-BR'):'Grátis')+'  •  +$'+(TIPOS[k][3]*MUT[alvoCompra.userData.mt][1]).toLocaleString('pt-BR')+'/s';if(bc.textContent!==t)bc.textContent=t}
 acao=null;let rotulo='';ancora.set(-15.2,Y+2.4,14);const nome=m=>TIPOS[m.userData.k][0];
 if(perto===MED){
