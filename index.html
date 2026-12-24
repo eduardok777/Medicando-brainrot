@@ -473,24 +473,25 @@ if(perna)box(w+.02,.14,w+.12,PARTES[5][1][lk[5]||0],0,-L+.03,.05,d);else bola3(.
 const VD=0x8dff3a,ESC=0x232b33,PX=-6.8,PZ=18.2;
 function neon(w,h,d,x,y,z){const m=box(w,h,d,VD,x,y,z);m.material.emissive.set(0x4c9a18);return m}
 function placa(ls,x,y,z,w,h,ry=Math.PI/2){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d');g.fillStyle='#10151a';g.fillRect(0,0,512,c.height);g.strokeStyle='#8dff3a';g.lineWidth=8;g.strokeRect(4,4,504,c.height-8);g.textAlign='center';g.textBaseline='middle';const a=c.height/(ls.length+.3);ls.forEach((l,i)=>{g.fillStyle=i?'#8dff3a':'#fff';g.font=`700 ${Math.min(a*.75,850/l.length)}px Fredoka,system-ui`;g.fillText(l,256,a*(i+.65))});const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(x,y,z);m.rotation.y=ry;S.add(m);return m}
-const H=4.5,CAP=[8,13,21];
-const andarDe=i=>i<8?0:i<13?1:2;
-function vaga2(b,i){const a=andarDe(i),k=i-[0,8,13][a],fx=b.x<0?-1:1,lado=k%2?1:-1,x=b.x+fx*(-2.7+Math.floor(k/2)*2.1);return{x,y:a*H,z:b.z+lado*3,px:x,pz:b.z+lado*1.15}}
+const H=4.5,CAP=[10,18,21];
+const andarDe=i=>i<10?0:i<18?1:2,PAREDE=0xa3a7ae,PISO=0xc9ccd2,ESCURO=0x55585f,TAPETE=0xb3241f;
+function vaga2(b,i){const a=andarDe(i),k=i-[0,10,18][a],fx=b.x<0?-1:1,lado=a===0?(k%2?1:-1):a===1?(k<5?-1:1):-1,col=a===0?Math.floor(k/2):a===1?k%5:k,x=b.x+fx*(-3.4+col*1.7);return{x,y:a*H,z:b.z+lado*3.4,px:x,pz:b.z+lado*1.9}}
+// parede só aparece por dentro: de fora a câmera enxerga através dela
+function parede(w,ht,x,y,z,ry,p){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,ht),new THREE.MeshLambertMaterial({color:PAREDE}));m.position.set(x,y,z);m.rotation.y=ry;p.add(m);return m}
+function sala(b,y,p){const fx=b.x<0?-1:1,{x,z}=b,l=[];
+box(10,.12,10,PISO,x,y+.04,z,p);box(10,.02,2.2,TAPETE,x,y+.11,z,p);
+for(const d of[-1,1]){box(10,.025,.1,0xe0645c,x,y+.12,z+d*.95,p);l.push(parede(10,4.2,x,y+2.1,z+d*4.98,d>0?Math.PI:0,p),box(10,.35,.1,ESCURO,x,y+.3,z+d*4.9,p));
+for(const q of[-4.8,0,4.8])l.push(box(.4,4.2,.25,PAREDE,x+q,y+2.1,z+d*4.88,p));l.push(box(.7,4.4,.7,PAREDE,x-fx*4.9,y+2.2,z+d*4.95,p))}
+l.push(parede(10,4.2,x+fx*4.98,y+2.1,z,-fx*Math.PI/2,p),box(.7,.55,10.6,PAREDE,x-fx*4.9,y+4.2,z,p));box(.8,.15,10.8,ESCURO,x-fx*4.9,y+4.5,z,p);return l}
+function pedestal(v,p){box(1.45,.16,1.45,ESCURO,v.x,v.y+.16,v.z,p);box(1.2,.05,1.2,PISO,v.x,v.y+.25,v.z,p);const m=neon(.9,.06,.9,v.px,v.y+.15,v.pz);p.add(m)}
+function placaBase(txt,x,y,z,ry){const c=document.createElement('canvas');c.width=512;c.height=200;const g=c.getContext('2d');g.fillStyle='#ff7a14';g.fillRect(0,0,512,200);g.strokeStyle='#c95400';g.lineWidth=14;g.strokeRect(7,7,498,186);g.textAlign='center';g.textBaseline='middle';g.font='50px system-ui';g.fillText('👑',256,48);g.font='700 92px Fredoka,system-ui';g.lineWidth=16;g.lineJoin='round';g.strokeStyle='#1b1b1b';g.strokeText(txt,256,132,470);g.fillStyle='#fff';g.fillText(txt,256,132,470);
+const m=new THREE.Mesh(new THREE.PlaneGeometry(5.2,2.03),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(x,y,z);m.rotation.y=ry;S.add(m);return m}
 const bases=[['SUA BASE',-13,14,0x2b7fff],['LAB VAZIO',13,14,0xff4d4d],['LAB VAZIO',-13,-14,0xa34dff],['LAB VAZIO',13,-14,0xff9b1f],['LAB VAZIO',-13,42,0x1fd1c2],['LAB VAZIO',13,42,0xff5fa8],['LAB VAZIO',-13,-42,0xffd21f],['LAB VAZIO',13,-42,0xf4f4f4]].map(([n,x,z,c],i)=>{
 const b={x,z,i,slots:Array(8).fill(null),cor:c},fx=x<0?-1:1,fundo=x+fx*5,frente=x-fx*5;
-const n0=S.children.length;box(10.4,.1,10.4,0xd8262e,x,.05,z);box(9.8,.1,9.8,0x3b4252,x,.08,z);
-for(let a=0;a<4;a++)for(let q=0;q<4;q++)if((a+q)%2)box(2.35,.02,2.35,0x4a5366,x-3.6+a*2.4,.14,z-3.6+q*2.4);
-box(9.8,.04,1.5,0xd8262e,x,.155,z);
-for(const d of[-4.95,4.95]){box(10,2.7,.45,c,x,1.45,z+d);box(10.2,.3,.7,0xd8262e,x,2.95,z+d);box(10,.45,.6,0x22262e,x,.3,z+d);
- for(const dx of[-4.8,-1.6,1.6,4.8]){box(.55,3.5,.75,c,x+dx,1.75,z+d);box(.75,.3,.95,0xffffff,x+dx,3.6,z+d)}
- for(const dx of[-3.2,0,3.2])box(1.5,.9,.5,0xbfe9ff,x+dx,1.8,z+d)}
-box(.5,4.2,10.3,c,fundo,2.1,z);box(.75,.35,10.6,0xd8262e,fundo,4.35,z);
-for(const d of[-3.4,0,3.4]){box(.6,.9,2,c,fundo,4.95,z+d);box(.8,.2,2.2,0xffffff,fundo,5.5,z+d);box(.14,1.6,1.8,0xbfe9ff,fundo-fx*.28,2.5,z+d)}
-for(const d of[-5.25,5.25]){box(1.2,4.6,1.2,c,frente,2.3,z+d);box(1.45,.35,1.45,0xd8262e,frente,4.75,z+d);box(.7,.7,.7,0xffffff,frente,5.25,z+d);box(1.35,.5,1.35,0x22262e,frente,.3,z+d);neon(1.25,.16,1.25,frente,3.6,z+d)}
-box(.7,.8,10.4,c,frente,4.35,z);box(.9,.2,10.6,0xd8262e,frente,4.85,z);
-b.sinal=placa(i?['BASE VAZIA']:['💊 '+n+' 💉','MEDICANDO'],frente-fx*.3,5.8,z,8,2.6,-fx*Math.PI/2);
-for(let k=0;k<8;k++){const v=vaga2(b,k);tubo3(.85,.95,.14,0x22262e,v.x,.16,v.z,S);tubo3(.75,.75,.05,0xffffff,v.x,.22,v.z,S);tubo3(.6,.6,.05,c,v.x,.24,v.z,S);neon(1.2,.08,1,v.px,.16,v.pz)}
-b.pecas=S.children.slice(n0);
+const paredes=sala(b,0,S);
+b.sinal=placaBase(i?'BASE VAZIA':'SUA BASE',frente-fx*.35,4.9,z,-fx*Math.PI/2);
+for(let k=0;k<8;k++)pedestal(vaga2(b,k),S);
+b.pecas=paredes;
 return b});
 function passa(ax,az,nx,nz){return bases.every(b=>{const den=(x,z)=>Math.abs(x-b.x)<5.3&&Math.abs(z-b.z)<5.3,a=den(ax,az);if(a===den(nx,nz))return true;
 return Math.abs(az-b.z)<4.7&&Math.abs(nz-b.z)<4.7&&((a?nx:ax)-b.x)*(b.x<0?-1:1)<0})}
@@ -501,7 +502,7 @@ function caminha(b,m,dt){const[x,z,sobe]=m.userData.rota[0],dx=x-m.position.x,dz
 m.position.y=m.userData.y+Math.abs(Math.sin(performance.now()/110))*.3;
 if(d>p){m.position.x+=dx/d*p;m.position.z+=dz/d*p;m.rotation.y=Math.atan2(dx,dz);return}
 m.position.x=x;m.position.z=z;if(sobe)m.userData.y=sobe;m.userData.rota.shift();if(!m.userData.rota.length){b.slots[b.slots.indexOf(m)]=null;guardar(b,m);diz('Seu brainrot chegou!')}}
-const rotulos=Array.from({length:21},(_,k)=>{const v=vaga2(bases[0],k),s=texto('');s.scale.set(1.8,.45,1);s.position.set(v.px,.8,v.pz);s.visible=false;S.add(s);return s});
+const rotulos=Array.from({length:21},(_,k)=>{const v=vaga2(bases[0],k),s=texto('');s.scale.set(1.8,.45,1);s.position.set(v.px,v.y+.8,v.pz);s.visible=false;S.add(s);return s});
 const ancora=new THREE.Vector3();
 let alvoCompra=null,capsula=null,sel=null,acao=null,invAntes='';
 $('pegar').onclick=()=>{if(acao)acao()};
@@ -542,15 +543,16 @@ function escreve(s,t){if(s.userData.t===t)return;s.userData.t=t;const c=s.materi
 
 // andares da sua base e elevador
 const meuB=bases[0],EX=meuB.x-4.2,EZ=meuB.z,andares=[];
-neon(1.2,.08,1.2,EX,.17,EZ);
+function escadaria(a,p){const fx=meuB.x<0?-1:1,lado=a?-1:1;for(let i=0;i<12;i++){const alt=H*(i+1)/12;box(.75,.18,.32,i%2?PISO:PAREDE,meuB.x+fx*4.55,a*H+alt-.05,meuB.z+lado*(.6+i*.3+.15),p)}}
 function novoAndar(a){const g=new THREE.Group(),y=a*H,{x,z}=meuB;S.add(g);andares[a]=g;
-box(10,.3,10,ESC,x,y-.15,z,g);box(.4,4,10,0x46535c,x-5,y+2,z,g);
-for(const d of[-4.9,4.9]){const v=box(10,3.6,.12,0x9fe3ff,x,y+1.9,z+d,g);v.material.transparent=true;v.material.opacity=.22;
- for(const dx of[-5,0,5])box(.3,4,.3,ESC,x+dx,y+2,z+d,g);g.add(neon(10,.1,.3,x,y+.05,z+d));g.add(neon(10,.1,.5,x,y+4.1,z+d))}
-g.add(neon(.3,.15,10,x+5,y+.05,z));g.add(neon(1.2,.08,1.2,EX,y+.04,EZ));
-meuB.sinal.position.y=5.8+a*H}
-function novaVaga(i){const a=andarDe(i);if(a&&!andares[a])novoAndar(a);const v=vaga2(meuB,i),g=a?andares[a]:S;box(1.7,.1,1.7,0x6f778a,v.x,v.y+.1,v.z,g);g.add(neon(1.2,.08,1,v.px,v.y+.1,v.pz))}
+box(10.2,.25,10.2,ESCURO,x,y-.14,z,g);meuB.pecas.push(...sala(meuB,y,g));escadaria(a-1,a>1?andares[a-1]:S);meuB.pele=undefined;
+meuB.sinal.position.y=4.9+a*H}
+function novaVaga(i){const a=andarDe(i);if(a&&!andares[a])novoAndar(a);pedestal(vaga2(meuB,i),a?andares[a]:S)}
 const maxAndar=()=>Math.max(0,andares.length-1);
+let naEscada=false;
+function escada(){const P=eu.position,d=(P.x-meuB.x)*(meuB.x<0?-1:1),w=P.z-meuB.z;
+if(d>4.1&&d<5.2&&Math.abs(w)>.6&&Math.abs(w)<5){const a=w>0?0:1,y=(a+Math.min(1,(Math.abs(w)-.6)/3.6))*H;if(a<maxAndar()&&Math.abs(y-P.y)<1.2){P.y=y;naEscada=true}}
+else if(naEscada){P.y=Math.round(P.y/H)*H;naEscada=false}}
 // passagem para a sala
 box(2.4,.08,2.4,0x080a0c,PX,.06,PZ);for(const d of[-1.2,1.2]){neon(2.55,.1,.15,PX,.1,PZ+d);neon(.15,.1,2.4,PX+d,.1,PZ)}
 placa(['MEDICANDO','Compre brainrots','Medique elas','Colete o dinheiro!'],-7.8,2.6,23,4.5,2.8);box(.2,1.4,.2,ESC,-7.9,.7,23);
@@ -578,13 +580,12 @@ function som(n){if(mudo||!ac)return;const t=ac.currentTime;NOTAS[n].forEach((f,i
 for(const ev2 of['pointerdown','keydown'])addEventListener(ev2,()=>{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=ac||new A();if(ac.state==='suspended')ac.resume()},true);
 // pele: nome, cor, chão, tapete, índice que precisa completar
 const PELES=[['Cinza',0x8a93a0,0x3b4252,0x6b7280],['Ouro',0xe8b416,0x5a4508,0xfff0a0,1],['Diamante',0x6fe6ff,0x14505f,0xffffff,2],['Rainbow',0xff5fd2,0x2a2140,0xffffff,3]];
-const liberada=i=>!!PELES[i]&&(PELES[i][4]===undefined||ORDEM.every(k=>k===11||desc.has(k+':'+PELES[i][4]))),minhaPele=()=>liberada(cfg.pele)?cfg.pele:0;
+const liberada=i=>!!PELES[i]&&(PELES[i][4]===undefined||ORDEM.every(k=>k===11||desc.has(k+':'+PELES[i][4]))),minhaPele=()=>cfg.pele&&liberada(cfg.pele)?cfg.pele:[3,2,1].find(liberada)||0;
 let cfg={pele:0,voz:1,vol:1,cam:1};try{Object.assign(cfg,JSON.parse(localStorage.getItem('medicando-cfg'))||{})}catch(e){}
 function guardaCfg(){try{localStorage.setItem('medicando-cfg',JSON.stringify(cfg));localStorage.setItem('medicando-mudo',mudo?'1':'0')}catch(e){}}
 function pintaBase(b,i){if(!PELES[i])i=0;if(b.pele===i&&i!==3)return;b.pele=i;const s=PELES[i];
 for(const m of b.pecas){if(!m.isMesh)continue;const o=m.userData.orig??(m.userData.orig=m.material.color.getHex());
-if(o===b.cor){if(i===3)m.material.color.setHSL((performance.now()/4000+(m.position.x+m.position.z)/30)%1,.9,.55);else m.material.color.setHex(s[1])}
-else if(o===0x3b4252)m.material.color.setHex(s[2]);else if(o===0xd8262e)m.material.color.setHex(s[3])}}
+if(o!==PAREDE)continue;if(i===3)m.material.color.setHSL((performance.now()/4000+(m.position.x+m.position.z)/30)%1,.85,.55);else m.material.color.setHex([PAREDE,0xf7c81e,0x2f8fff][i])}}
 bases.forEach(b=>pintaBase(b,0));
 const FALAS=['pt-BR',1];
 function fala(k){comprou=true;if(mudo||!cfg.voz||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(TIPOS[k][0]);u.lang=FALAS[0];u.pitch=[.6,.5,1.1,1.6,1.8,.4,1.3,.7,1.5][k]??1;u.rate=1.05;u.volume=Math.min(1,.5*cfg.vol);speechSynthesis.cancel();speechSynthesis.speak(u)}
@@ -1008,7 +1009,8 @@ if(pe)pe.visible=!carga;if(usaMola&&!carga){const a=eu.userData.m[2];a.rotation.
 if(d>.1){const v=(carga?6:9)*(usaMola?1.7:1)*(passes.tenis?1.4:1)*(agua?.55:1)*dt/Math.max(1,d),s=Math.sin(yaw),c=Math.cos(yaw),mx=-z*s-x*c,mz=-z*c+x*s;const ax=eu.position.x,az=eu.position.z;let nx=Math.max(-21,Math.min(21,ax+mx*v)),nz=Math.max(-57,Math.min(57,az+mz*v));if(Math.abs(eu.position.y)<1){if(!passa(ax,az,nx,az))nx=ax;if(!passa(nx,az,nx,nz))nz=az}eu.position.x=nx;eu.position.z=nz;eu.rotation.y=Math.atan2(mx,mz)}
 const P=eu.position,naPorta=Math.abs(P.x-PX)<1.1&&Math.abs(P.z-PZ)<1.1;
 if(!naPorta)noPortal=false;else if(!noPortal){noPortal=true;if(carga&&carga.de!==bases[0])diz('Guarde o brinholt roubado antes de usar a passagem');else if(P.y<-5){P.y=0;yaw=Math.PI/2}else{P.y=Y;yaw=-Math.PI/2;diz('Sala de medicamento: chegue na máquina')}}
-if(P.y>1){P.x=Math.max(meuB.x-4.6,Math.min(meuB.x+4.6,P.x));P.z=Math.max(meuB.z-4.6,Math.min(meuB.z+4.6,P.z))}
+if(P.y>1){P.x=Math.max(meuB.x-4.85,Math.min(meuB.x+4.85,P.x));P.z=Math.max(meuB.z-4.6,Math.min(meuB.z+4.6,P.z))}
+if(P.y>-5)escada();
 if(P.y<-5){P.x=Math.max(-19,Math.min(-6.6,P.x));P.z=Math.max(7.6,Math.min(20.4,P.z));const ex=P.x+17,ez=P.z-14,r=Math.hypot(ex,ez);if(r<2.1&&r>0){P.x=-17+ex/r*2.1;P.z=14+ez/r*2.1}}
 if(tubo){tubo.rotation.y+=dt*2;if((tTubo-=dt)<0){S.remove(tubo);tubo=null}}
 const p2=P.y<-5?(Math.hypot(P.x+17,P.z-14)<3.5?MED:null):[LV,LI].find(l=>Math.hypot(P.x-l.x,P.z-l.z)<2.8)||null;if(p2!==perto){perto=p2;abre()}
@@ -1050,7 +1052,7 @@ $('din').innerHTML=`<div class="saldo">💵 ${curto(grana)}</div><div class="lin
 const dentro=Math.abs(P.x-meu.x)<5.2&&Math.abs(P.z-meu.z)<5.2&&P.y>-5,meuAndar=andarEu();
 andares.forEach((g,a)=>g.visible=!dentro||a<=meuAndar);
 meu.slots.forEach((m,i)=>{if(!m)return;const a=m.userData.andando?andarDe(i)&&Math.round(m.userData.y/H):andarDe(i);m.visible=!dentro||a<=meuAndar;m.userData.t.visible=!dentro||a===meuAndar;if(dentro&&a!==meuAndar)rotulos[i].visible=false});
-const noElev=Math.hypot(P.x-EX,P.z-EZ)<1&&P.y>-5;
+const noElev=false;
 $('sobe').style.display=noElev&&meuAndar<maxAndar()?'block':'none';$('desce').style.display=noElev&&meuAndar>0?'block':'none';
 alvoCompra=null;if(!carga&&Math.abs(P.y)<1){let perto2=4;for(const m of esteira){const q=m.position.distanceTo(P);if(q<perto2){perto2=q;alvoCompra=m}}for(const v of viagem){const q=v.m.position.distanceTo(P);const f=v.rota[v.rota.length-1];if(!v.eu&&q<perto2&&Math.hypot(f[0]-v.m.position.x,f[1]-v.m.position.z)>2){perto2=q;alvoCompra=v.m}}}
 const bc=$('comprar');bc.style.display=alvoCompra?'block':'none';if(alvoCompra){const k=alvoCompra.userData.k,t='Comprar '+TIPOS[k][0]+(alvoCompra.userData.mt?' '+MUT[alvoCompra.userData.mt][0]:'')+'\n'+(TIPOS[k][2]?'$'+Math.round(TIPOS[k][2]*MUT[alvoCompra.userData.mt][1]).toLocaleString('pt-BR'):'Grátis')+'  •  +$'+(TIPOS[k][3]*MUT[alvoCompra.userData.mt][1]).toLocaleString('pt-BR')+'/s';if(bc.textContent!==t)bc.textContent=t}
