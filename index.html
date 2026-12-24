@@ -256,9 +256,9 @@ for(let z=-55;z<58;z+=6)for(const x of[-20,20])if(x>0||Math.abs(z)>9){tubo3(.22,
 
 function texto(t,cor='#fff'){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='700 34px Fredoka,system-ui';g.textAlign='center';g.lineWidth=7;g.strokeStyle='#172033';g.strokeText(t,128,44);g.fillStyle=cor;g.fillText(t,128,44);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(4,1,1);return s}
 
-const TIPOS=[['Crocodilo Skateline',0x6fc72e,100,5,1.35],['Tubarão Runner',0x6c8fb0,5000,120,1.4],['Capivara Pizzarino',0xb8702c,60000,2000,1.45],['Médico Nubini',0x7fbfe8,0,1,1.25],['Ninja Gato',0xf08a18,40,3,1.45],['Elefante DJ',0x7b3cd8,15000,400,1.6],['Girafa Moicano',0xf2b41e,35000,1100,2],['Bananini Musculoso',0xffd820,20000,550,1.7],['Caramellini Brasilini',0xd9872c,80000,2600,1.35],['Leonini Fiammini',0xf2a62a,90000,3000,1.85],['Pingunini Gelatini',0x8fe0ff,7000,170,1.45],['Canelone Dragon',0xffc232,5000000,100000,1.85],['Mango and Milk',0xff9a12,70000,2300,1.45],['Salt and Pepper',0xc4ccd4,75000,2400,1.45]];
+const TIPOS=[['Crocodilo Skateline',0x6fc72e,100,5,1.35],['Tubarão Runner',0x6c8fb0,5000,120,1.4],['Capivara Pizzarino',0xb8702c,60000,2000,1.45],['Médico Nubini',0x7fbfe8,0,1,1.25],['Ninja Gato',0xf08a18,40,3,1.45],['Elefante DJ',0x7b3cd8,15000,400,1.6],['Girafa Moicano',0xf2b41e,35000,1100,2],['Bananini Musculoso',0xffd820,20000,550,1.7],['Caramellini Brasilini',0xd9872c,80000,2600,1.35],['Leonini Fiammini',0xf2a62a,90000,3000,1.85],['Pingunini Gelatini',0x8fe0ff,7000,170,1.45],['Canelone Dragon',0xffc232,5000000,100000,1.85],['Mango and Milk',0xff9a12,70000,2300,1.45],['Salt and Pepper',0xc4ccd4,75000,2400,1.45],['Tree Tree Tree Sahur',0x1f7a2e,1e6,17000,2.3],['Drago Noelini Frostini',0x9fe0ff,25e9,5e8,2.4],['Renito Natalino',0xd9a066,4e10,75e7,2.55],['Capitano Natalino',0xd8262e,1e11,2e9,3.1]];
 const R_={c:['Comum','#cfd6de'],i:['Incomum','#5dde5d'],r:['Raro','#4aa8ff'],e:['Épico','#c98bff'],l:['Lendário','#ffd21f'],m:['Mítico','#ff5a5a'],s:['SECRETO','#fff'],o:['OP','#00ffd5']};
-const RAROS=[...'rescilmlsseoss'].map(q=>R_[q]),ICO=['🐊','🦈','🍕','🩺','🐱','🐘','🦒','🍌','🐶','🦁','🐧','🐲','🥭','🧂'],ORDEM=[3,4,0,1,10,5,7,6,2,8,9,12,13,11];
+const RAROS=[...'rescilmlsseossmsss'].map(q=>R_[q]),ICO=['🐊','🦈','🍕','🩺','🐱','🐘','🦒','🍌','🐶','🦁','🐧','🐲','🥭','🧂','🎄','🐉','🦌','⛵'],ORDEM=[3,4,0,1,10,5,7,6,2,8,9,12,13,11,14,15,16,17];
 // peças dos personagens (frente = +z)
 function bl(p,w,h,d,c,x,y,z,rx=0,ry=0,rz=0){const m=box(w,h,d,c,x,y,z,p);m.rotation.set(rx,ry,rz);return m}
 function el(p,c,x,y,z,sx,sy,sz){const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);p.add(m);return m}
@@ -401,7 +401,37 @@ piv(p,'b',.42,.5,0,q=>{perninhas(q,.42,A);bl(q,.64,.9,.46,W,.42,.98,0);ci(q,0,.4
 function salpimenta(p){const W=0xf4f6fa,P=0x1c181a,I=0xc4ccd4,R=0xe0242a;
 piv(p,'a',-.4,.5,0,q=>{perninhas(q,-.4,0xcfe8ff);ci(q,.34,.34,.8,W,-.4,.93,0,0,0,0,16);el(q,W,-.4,1.33,0,.34,.09,.34);ci(q,.29,.3,.18,I,-.4,1.48,0,0,0,0,16);el(q,I,-.4,1.57,0,.29,.13,.29);for(const[x,z]of[[0,0],[-.1,.08],[.1,.08],[0,-.12]])el(q,0x333844,-.4+x,1.69,z,.025,.015,.025);el(q,0x6fd0ff,-.2,.72,.29,.07,.1,.04);cara(q,-.4,1.12,.33);for(const l of[-1,1])el(q,0xff9ab8,-.4+l*.22,.98,.29,.06,.04,.02);braco(q,'ma',-.72,.9,-1)});
 piv(p,'b',.4,.5,0,q=>{perninhas(q,.4,0x6a2ab8);ci(q,.3,.34,.76,P,.4,.91,0,0,0,0,16);for(const y of[.56,.66,1.3])ci(q,.36,.36,.07,P,.4,y,0,0,0,0,16);el(q,P,.4,1.48,0,.33,.2,.33);el(q,P,.4,1.72,0,.11,.1,.11);ci(q,0,.07,.24,R,.68,1.34,.2,0,0,2.2);el(q,0x3fae3a,.66,1.42,.18,.1,.04,.07);cara(q,.4,1.1,.33);for(const l of[-1,1])el(q,0xe8743a,.4+l*.22,.96,.29,.06,.04,.02);braco(q,'mb',.72,.9,1)})}
-const FAZ=[crocodilo,tubarao,capivara,nubini,ninja,elefante,girafa,banana,caramelo,leao,pinguim,dragao,mangoleite,salpimenta],moldes=[];
+function olhoNatal(p,x,y,z,r){for(const l of[-1,1]){el(p,0xffffff,x+l*r*1.5,y,z,r,r*1.15,r*.5);el(p,0x161616,x+l*r*1.5,y,z+r*.45,r*.55,r*.65,r*.25);el(p,0xffffff,x+l*r*1.5+r*.2,y+r*.25,z+r*.68,r*.17,r*.17,r*.1)}}
+function gorro(p,x,y,z){ci(p,.36,.4,.14,0xffffff,x,y,z,0,0,0,16);ci(p,.03,.34,.5,0xd8262e,x-.08,y+.3,z,0,0,.35,16);el(p,0xffffff,x-.24,y+.54,z,.11,.11,.11)}
+function arvoreSahur(p){const M=0x6b3f1f,V=0x1f7a2e,O=0xffc21f,R=0xd8262e;
+for(const l of[-1,1]){ci(p,.11,.13,.5,M,l*.25,.3,0,0,0,0);bl(p,.3,.14,.42,0xc98b4e,l*.27,.07,.07);ci(p,.05,.07,.6,M,l*.72,1,.1,0,0,l*-1.1);for(const d of[-.1,0,.1])ci(p,.02,.03,.22,M,l*(1+d*.3),1.16+d,.1,0,0,-l*(.9+d*5))}
+[[.75,.55,.75],[.62,.5,1.12],[.48,.48,1.48],[.33,.45,1.83]].forEach(([r,h,y])=>ci(p,r*.3,r,h,V,0,y,0,0,0,0,16));
+[[-.5,.65,.45],[.45,.7,.5],[.05,.72,.73],[-.35,1.05,.42],[.4,1.1,.38],[.28,1.45,.3],[-.22,1.75,.2]].forEach(([x,y,z],i)=>el(p,i%2?R:O,x,y,z,.08,.08,.08));
+olhoNatal(p,0,1.45,.33,.1);el(p,0x1a0a0a,0,1.14,.47,.15,.17,.07);bl(p,.18,.05,.04,0xffffff,0,1.25,.53);
+for(const[y,r]of[[.92,.56],[1.62,.3]]){const t=ci(p,r,r+.04,.07,O,0,y,0,.12,0,.1,20);t.scale.z=1.02}
+el(p,O,0,2.14,0,.14,.14,.08);for(const a of[0,1,2,3,4])ci(p,0,.06,.18,O,Math.sin(a*1.257)*.17,2.14+Math.cos(a*1.257)*.17,0,0,0,-a*1.257)}
+function dragoNoel(p){const A=0x9fe0ff,B=0xeaf9ff,C=0x5fc4ff,R=0xd8262e,O=0xffc21f;
+el(p,A,0,.65,0,.45,.55,.4);el(p,B,0,.6,.18,.32,.42,.28);for(const l of[-1,1]){el(p,A,l*.28,.16,.12,.19,.16,.27);ci(p,.08,.1,.36,A,l*.38,.82,.3,1.2,0,l*.4);
+for(const[dy,len,a]of[[.35,.8,.9],[.05,.75,1.5],[-.22,.55,2.1]])ci(p,0,.12,len,C,l*(.6+len*.2),1.05+dy,-.3,0,0,-l*a,6);el(p,0x161616,l*.09,1.42,.66,.03,.03,.02);ci(p,0,.08,.3,B,l*.33,1.98,-.1,0,0,-l*.6,6)}
+el(p,A,0,1.55,.08,.46,.42,.42);el(p,B,0,1.4,.42,.27,.18,.26);olhoNatal(p,0,1.66,.45,.1);gorro(p,0,1.9,0);el(p,0x6a1822,0,1.3,.66,.13,.05,.04);
+bl(p,.42,.36,.36,O,0,.75,.55);bl(p,.44,.37,.09,R,0,.75,.55);bl(p,.09,.37,.38,R,0,.75,.55);el(p,O,0,.98,.55,.14,.08,.08);
+for(let i=0;i<5;i++)ci(p,0,.14-i*.015,.3,C,.4+i*.14,.3+i*i*.035,-.35,0,0,-1.2+i*.3,6)}
+function renitoNatal(p){const P=0xd9a066,E=0x6b3f1f,R=0xd8262e,O=0xffc21f,V=0x1f7a2e;
+for(const x of[-.3,.3])for(const z of[-.5,.25]){ci(p,.11,.11,.45,P,x,.3,z);ci(p,.12,.13,.12,0x3a2416,x,.06,z)}
+el(p,P,0,.75,-.15,.45,.38,.65);el(p,R,0,.82,-.22,.48,.37,.45);for(const z of[-.6,.14])el(p,0xffffff,0,.82,z,.46,.36,.06);bl(p,.02,.18,.09,0x149a44,.48,.92,-.3);bl(p,.02,.18,.09,0xffffff,.485,.92,-.21);bl(p,.02,.18,.09,R,.48,.92,-.12);
+ci(p,.34,.34,.14,V,0,.98,.35,.9,0,0,16);for(const x of[-.25,0,.25])el(p,O,x,.86-(x?0:.05),.62,.08,.08,.08);
+el(p,P,0,1.42,.42,.4,.4,.37);el(p,0xeac08a,0,1.26,.72,.24,.19,.24);el(p,0xff2020,0,1.36,.98,.14,.13,.13);olhoNatal(p,0,1.6,.72,.1);el(p,0x6a1822,0,1.16,.92,.11,.05,.04);
+for(const l of[-1,1]){el(p,P,l*.52,1.55,.35,.22,.1,.08);ci(p,.05,.08,.8,E,l*.4,2.05,.3,0,0,-l*.6);ci(p,.03,.05,.4,E,l*.72,2.4,.3,0,0,-l*.1);ci(p,.025,.04,.35,E,l*.4,2.3,.3,0,0,l*.3);ci(p,.025,.04,.3,E,l*.75,2.1,.3,0,0,-l*1.2);
+[[.3,1.95],[.52,2.2],[.7,2.45],[.82,2.12],[.36,2.42]].forEach(([x,y],i)=>el(p,[R,0x3bd1ff,O,0x3ee04a,R][i],l*x,y,.37,.05,.06,.05))}}
+function capitanoNatal(p){const R=0xd8262e,C=0x8a2b1c,A=0x1f2f55,M=0x8a5a2b,O=0xffc21f,B=0xffffff,V=0x1f7a2e;
+bl(p,.55,.2,1.3,C,0,.14,0);bl(p,.8,.24,1.6,C,0,.36,0);bl(p,.9,.2,1.7,A,0,.58,0);bl(p,.94,.05,1.72,B,0,.7,0);bl(p,.82,.06,1.62,M,0,.74,0);bl(p,.9,.28,.4,M,0,.9,-.68);
+for(const[w,z]of[[.6,.93],[.3,1.05]])bl(p,w,.5,.18,C,0,.45,z);ci(p,.04,.06,.9,M,0,.95,1.3,1.1,0,0);el(p,O,0,.7,1.18,.12,.12,.12);
+for(const z of[-.45,0,.45])for(const l of[-1,1])el(p,O,l*.46,.56,z,.03,.09,.09);for(let i=0;i<9;i++)for(const l of[-1,1])el(p,i%2?V:O,l*.49,.7-(i%2)*.07,-.75+i*.19,.05,.05,.07);
+ci(p,.045,.055,2.2,M,0,1.8,.05);for(const[y,w,h]of[[1.45,1.35,.7],[2.22,1,.55],[2.8,.65,.35]]){bl(p,w,h,.08,R,0,y,.14);ci(p,.035,.035,w+.15,M,0,y+h/2,.14,0,0,1.5708);for(const a of[0,1.047,-1.047])bl(p,h*.55,.04,.02,B,0,y,.19,0,0,a)}
+bl(p,.34,.22,.02,R,.2,2.88,-.3,0,1.57,0);el(p,B,.02,2.9,-.3,.07,.07,.07);
+[[-.22,.5,R],[.2,.55,V],[.05,.3,B]].forEach(([x,z,c])=>{bl(p,.24,.24,.24,c,x,.89,z);bl(p,.25,.25,.05,O,x,.89,z)});
+ci(p,0,.24,.34,V,-.22,1.25,-.66);ci(p,0,.18,.3,V,-.22,1.45,-.66);el(p,O,-.22,1.65,-.66,.07,.07,.07);olhoNatal(p,0,.42,1.04,.09)}
+const FAZ=[crocodilo,tubarao,capivara,nubini,ninja,elefante,girafa,banana,caramelo,leao,pinguim,dragao,mangoleite,salpimenta,arvoreSahur,dragoNoel,renitoNatal,capitanoNatal],moldes=[];
 function junta(o){const P=[],N=[],C=[],inv=new THREE.Matrix4().copy(o.matrixWorld).invert();
 (function ve(x){if(x!==o&&x.name)return;if(x.isMesh){const q=x.geometry.index?x.geometry.toNonIndexed():x.geometry.clone();q.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,x.matrixWorld));const a=q.attributes.position.array,n=q.attributes.normal.array,c=x.material.color;for(let i=0;i<a.length;i+=3){P.push(a[i],a[i+1],a[i+2]);N.push(n[i],n[i+1],n[i+2]);C.push(c.r,c.g,c.b)}}x.children.forEach(ve)})(o);
 const geo=new THREE.BufferGeometry();[['position',P],['normal',N],['color',C]].forEach(([n,v])=>geo.setAttribute(n,new THREE.Float32BufferAttribute(v,3)));
@@ -413,6 +443,7 @@ function anima(k,c,f){const t=performance.now()/1000+f,n=x=>c.getObjectByName(x)
 if(k===0){const s=Math.sin(t*5);n('remo').rotation.x=s*.7;n('remo').position.y=.74+Math.max(0,-Math.cos(t*5))*.12;n('cauda').rotation.y=s*.25;c.position.y=Math.abs(s)*.04}
 if(k===1){const s=Math.sin(t*10);n('pe0').rotation.x=s*.9;n('pe1').rotation.x=-s*.9;n('br0').rotation.x=-s*.7;n('br1').rotation.x=s*.7;c.position.y=Math.abs(Math.cos(t*10))*.12;c.rotation.x=.12}
 const w=Math.sin(t*5),a=Math.abs(w);
+if(k>=14){c.position.y=a*.08;c.rotation.z=w*.04}
 if(k===3){n('joia').rotation.x=-a*.35;c.position.y=a*.07;c.rotation.z=w*.05}
 if(k===4){const q=(t*1.3)%1,g=q<.6?q/.6:1-(q-.6)/.4;n('corta').rotation.z=.5-(q<.6?g*.3:0)+(q>=.6?(1-g)*1.5:0)-.3;n('corta').rotation.x=(q>=.6?(1-g)*.9:0);n('rabo').rotation.z=w*.15}
 if(k===5){const s=Math.sin(t*8);n('mao0').rotation.x=s*.16;n('mao1').rotation.x=-s*.16;n('cabeca').rotation.x=Math.abs(s)*.09;n('tromba').rotation.x=w*.18}
@@ -973,7 +1004,7 @@ if(h===0x55cc22)poe(0xeef6ff,pinos(36,96));else if(h===0xa98266){poe(0xf2462c,pi
 const PAPEL={[0x232b33]:['base',0x8b909a],[0x46535c]:['base',0x747a86],[0x8dff3a]:['aro',0xffffff],[0x1f4f8f]:['tapete',0xf2462c]};
 const sombra=o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=o.receiveShadow=true};
 function arruma(o,b){if(!o.isMesh||!o.material.color)return;const u=o.userData,g=o.geometry.parameters;if(u.papel===undefined){const q=PAPEL[o.material.color.getHex()];u.papel='';if(q&&!(g.width===1.2&&g.height===.08)){u.papel=q[0];o.material.color.set(q[1]);if(o.material.emissive)o.material.emissive.set(q[0]==='aro'?0x444444:0);if(q[0]==='tapete')o.scale.z=1.8}}}
-const completo=m=>TIPOS.every((_,k)=>k===11||desc.has(k+':'+m));
+const completo=m=>TIPOS.every((_,k)=>k===11||k>=14||desc.has(k+':'+m));
 const nivel=()=>[3,2,1].find(completo)||0;
 function barraIndice(n){const m=abaInd,premio=['','base DOURADA','base AZUL','base COLORIDA'][m];return `<div class="barra"><div style="width:${n/TIPOS.length*100}%"></div><span>${m?(completo(m)?'Liberada: '+premio:'Complete '+n+'/'+TIPOS.length+' para ganhar '+premio):n+'/'+TIPOS.length+' descobertos'}</span></div>`}
 R.shadowMap.enabled=false;R.shadowMap.type=THREE.PCFSoftShadowMap;L.castShadow=true;L.intensity=.6;L.shadow.mapSize.set(1024,1024);Object.assign(L.shadow.camera,{left:-20,right:20,top:20,bottom:-20,far:60});L.shadow.camera.updateProjectionMatrix();L.shadow.bias=-.002;S.add(L.target);
@@ -1149,7 +1180,7 @@ requestAnimationFrame(loop);
 for(let i=0;i<22;i++){const x=(i%5-2)*34+(i*13)%17,z=(Math.floor(i/5)-2)*38+(i*7)%19,y=34+i%4*3;for(const[dx,w]of[[0,9],[-5,6],[5,6]]){const m=new THREE.Mesh(new THREE.BoxGeometry(w,w/3,w*.7),new THREE.MeshBasicMaterial({color:0xffffff}));m.position.set(x+dx,y,z);S.add(m)}}
 for(const x of[-22.5,22.5])for(let z=-52;z<=52;z+=13){box(.5,1,.5,0x6b3f1f,x,.5,z);[3,2.3,1.6,.9].forEach((w,i)=>box(w,.8,w,0x1f7a3a,x,1.3+i*.75,z));box(.5,.5,.5,0xffd21f,x,4.4,z);[0xff3b3b,0x3bd1ff,0xffd21f].forEach((c,i)=>box(.3,.3,.3,c,x+(i-1)*.9,1.7+i*.6,z+1.4-i*.3))}
 // PRÊMIOS: [número do brainrot, mutação 0-3, preço em presentes]
-const PREMIOS=[[0,1,15],[3,2,30],[11,3,60]],CADA=18e5,DURA=3e5;
+const PREMIOS=[[14,0,100],[15,0,300],[16,0,700],[17,0,1500]],CADA=18e5,DURA=3e5;
 let natal=+localStorage.getItem('medicando-natal')||0,caindoP=[],tPresente=0,antesN=Date.now(),eraEvento=false;
 const guardaNatal=()=>localStorage.setItem('medicando-natal',natal),relogio=ms=>Math.floor(ms/6e4)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
 const modal=$('modal');let tela2='';
