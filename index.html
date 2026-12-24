@@ -210,10 +210,17 @@ button{position:fixed;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;back
 #vender{z-index:1;bottom:auto;transform:translate(-50%,-100%);min-height:60px;padding:8px 18px;white-space:nowrap;border:4px solid #fff;border-radius:22px;background:linear-gradient(#ff6b7d,#c8253b);box-shadow:0 5px 0 #6d0f1d}
 #recado{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(86vw,440px);top:20%;padding:0;background:none;border:0;border-radius:0;font-size:15px;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 6px #000}
 #recado img{width:30px;height:30px;border-radius:50%;vertical-align:middle;margin-right:7px}
+#natal{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top,0px));z-index:1;white-space:nowrap;padding:4px 12px;border-radius:14px;background:#a3121fdd;color:#fff;font-size:13px;font-weight:700}
+#btroca,#blojan{left:8px;top:146px;width:46px;height:42px;padding:0;z-index:1}#blojan{display:none;left:60px}
+@media(orientation:landscape){#btroca{left:276px;top:16px}#blojan{left:332px;top:16px}}
+@media(orientation:portrait){#natal{left:8px;transform:none;top:196px}}
+#modal{display:none;position:fixed;inset:0;z-index:9;background:#000a;align-items:center;justify-content:center;color:#fff;text-align:center}
+#modal>div{width:min(420px,92vw);max-height:88vh;overflow-y:auto;touch-action:pan-y;background:#10151a;border:3px solid #6fd8ff;border-radius:16px;padding:10px}
+#modal button{position:static;margin:4px;padding:8px 12px;font-size:14px}#modal button.on{background:#1f9d2e;border-color:#8dff3a}
 </style></head><body><div id="loja"></div>
 <div id="din" class="t"></div><div id="msg" class="t"></div>
 <div id="evento"></div><div id="evicos"></div><div id="tut"><div id="tutTxt"></div><button id="tutProx">Próximo ➜</button><button id="tutFim">Pular tutorial</button></div><div id="seta"></div><button id="som">⚙️</button><button id="visual">🎨</button><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="vender" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
-<button id="correr">🏃<br>Correr</button><button id="pular">⬆<br>Pular</button><div id="srv"></div><button id="bchat">💬</button><div id="chat"><div class="abasC"><button id="abaG">🌎 Global</button><button id="abaS">🏠 Servidor</button></div><div id="chatLista"></div><form id="chatForm"><input id="chatTxt" maxlength="120" placeholder="Escreva aqui" autocomplete="off"><button type="submit">➤</button></form></div><div id="recado"></div><div id="joy"><div id="bola"></div></div>
+<button id="correr">🏃<br>Correr</button><button id="pular">⬆<br>Pular</button><div id="srv"></div><div id="natal"></div><button id="btroca">🤝</button><button id="blojan">🎁</button><div id="modal"></div><button id="bchat">💬</button><div id="chat"><div class="abasC"><button id="abaG">🌎 Global</button><button id="abaS">🏠 Servidor</button></div><div id="chatLista"></div><form id="chatForm"><input id="chatTxt" maxlength="120" placeholder="Escreva aqui" autocomplete="off"><button type="submit">➤</button></form></div><div id="recado"></div><div id="joy"><div id="bola"></div></div>
 <script>
 function mostraErro(t){let d=document.getElementById('erro');if(!d){d=document.createElement('div');d.id='erro';d.onclick=()=>d.remove();d.style.cssText='position:fixed;left:8px;right:8px;top:30%;z-index:99;padding:12px;border-radius:12px;background:#fff;color:#b00020;font:15px system-ui;word-break:break-word';document.body.appendChild(d)}d.textContent='ERRO (mande um print): '+t}
 addEventListener('error',e=>(e.message==='Script error.'&&!e.lineno)||mostraErro(e.message?e.message+' | linha '+e.lineno:'não carregou '+((e.target&&e.target.src)||'um arquivo')),true);
@@ -888,7 +895,7 @@ minha=[0,1,2,3,4,5,6,7].find(b=>!usadas.includes(b))??0;const r=salaRef();r.on('
 $('srv').style.display='none';iniciaTutorial();diz('Você entrou no '+NOMES[n])}).catch(()=>{srv=null;diz('Não deu para entrar. Confira as regras do Firebase')})}
 function conta(){if(!db)return;NOMES.forEach((_,n)=>db.ref('servidores/s'+n+'/jogadores').once('value').then(s=>{let q=0;s.forEach(x=>{if(vivo(x.val()))q++});lotacao[n]=q;telaSrv()}).catch(()=>{}))}
 setInterval(()=>{if($('srv').style.display!=='none')conta()},5000);
-function telaSrv(){$('srv').innerHTML='<div><h2>🌐 Servidores</h2><p>Para ver outras pessoas: abra no Chrome, entre com o Google e escolham o mesmo servidor.</p>'+(user?'':'<button data-s="g">🔐 Entrar com Google</button>')+NOMES.map((n,i)=>`<button data-s="${i}">${n}<b>${lotacao[i]===null?'…':lotacao[i]}/${MAX}</b></button>`).join('')+'<button class="priv" data-s="p">🔒 Servidor privado: R$ 2<b>Em breve</b></button><button data-s="a">🔄 Atualizar lista</button><button data-s="x">Jogar sozinho</button></div>'}
+function telaSrv(){$('srv').innerHTML='<div><h2>🌐 Servidores</h2><p>Para ver outras pessoas: abra no Chrome, entre com o Google e escolham o mesmo servidor.</p>'+(user?'':'<button data-s="g">🔐 Entrar com Google</button>')+NOMES.map((n,i)=>`<button data-s="${i}">${n}<b>${lotacao[i]===null?'…':lotacao[i]}/${MAX}</b></button>`).join('')+'<button class="priv" data-s="p">🔒 Servidor privado: R$ 2<b>Em breve</b></button><button data-s="a">🔄 Atualizar lista</button></div>'}
 $('srv').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const a=b.dataset.s;
 if(a==='g'){if(db)firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>diz('Não deu para entrar ('+(e.code||'erro')+'). Abra o jogo no Chrome'))}
 else if(a==='p')diz('Servidor privado: em breve');else if(a==='a')conta();else if(a==='x'){$('srv').style.display='none';iniciaTutorial()}else entra(+a)};
@@ -946,10 +953,10 @@ let ant=performance.now();
 // visual do mapa
 function tela(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return new THREE.CanvasTexture(c)}
 S.background=tela(512,512,g=>{const d=g.createLinearGradient(0,0,0,512);d.addColorStop(0,'#19b6e6');d.addColorStop(1,'#bff0ff');g.fillStyle=d;g.fillRect(0,0,512,512);
-for(const[y,a]of[[130,.45],[210,.75],[270,1]]){g.fillStyle=`rgba(255,255,255,${a})`;for(let x=0;x<560;x+=46){g.beginPath();g.arc(x,y+Math.sin(x*y)*16,34,0,7);g.fill()}g.fillRect(0,y+8,512,40)}});
+});
 function pinos(rx,ry){const x=tela(64,64,g=>{g.fillStyle='#e8e8e8';g.fillRect(0,0,64,64);for(const[c,d]of[['#b8b8b8',4],['#fff',0]]){g.fillStyle=c;g.beginPath();g.arc(32,32+d,18,0,7);g.fill()}});x.wrapS=x.wrapT=THREE.RepeatWrapping;x.repeat.set(rx,ry);return x}
 S.children.forEach(o=>{if(!o.isMesh||!o.material.color)return;const h=o.material.color.getHex(),poe=(c,m)=>{o.material.color.set(c);if(m)o.material.map=m;o.material.needsUpdate=true};
-if(h===0x55cc22)poe(0x3fd01c,pinos(36,96));else if(h===0xa98266){poe(0xf2462c,pinos(5,96));o.scale.x=1.4}else if(h===0xb5654a){const g=o.geometry.parameters;poe(0x9a5f2c,pinos(Math.max(g.width,g.depth),2));o.scale.y=2}});
+if(h===0x55cc22)poe(0xeef6ff,pinos(36,96));else if(h===0xa98266){poe(0xf2462c,pinos(5,96));o.scale.x=1.4}else if(h===0xb5654a){const g=o.geometry.parameters;poe(0x9a5f2c,pinos(Math.max(g.width,g.depth),2));o.scale.y=2}});
 const PAPEL={[0x232b33]:['base',0x8b909a],[0x46535c]:['base',0x747a86],[0x8dff3a]:['aro',0xffffff],[0x1f4f8f]:['tapete',0xf2462c]};
 const sombra=o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=o.receiveShadow=true};
 function arruma(o,b){if(!o.isMesh||!o.material.color)return;const u=o.userData,g=o.geometry.parameters;if(u.papel===undefined){const q=PAPEL[o.material.color.getHex()];u.papel='';if(q&&!(g.width===1.2&&g.height===.08)){u.papel=q[0];o.material.color.set(q[1]);if(o.material.emissive)o.material.emissive.set(q[0]==='aro'?0x444444:0);if(q[0]==='tapete')o.scale.z=1.8}}}
@@ -1125,4 +1132,53 @@ const yp=vendaI>=0?Math.max(ty,190):ty;$('vender').style.left=tx+'px';$('vender'
 try{rede(dt)}catch(e){if(!avisou){avisou=true;mostraErro('online: '+e.message)}};
 cena(dt);tutorial();pintaBase(bases[0],minhaPele());bases.forEach(b=>{if(b.pele===3)pintaBase(b,3)});submerso(dt);vp-=(agua?9:22)*dt;alt=Math.max(0,alt+vp*dt);eu.position.y+=alt;R.render(S,C);eu.position.y-=alt}
 requestAnimationFrame(loop);
+// ===== NUVENS E NATAL =====
+for(let i=0;i<22;i++){const x=(i%5-2)*34+(i*13)%17,z=(Math.floor(i/5)-2)*38+(i*7)%19,y=34+i%4*3;for(const[dx,w]of[[0,9],[-5,6],[5,6]]){const m=new THREE.Mesh(new THREE.BoxGeometry(w,w/3,w*.7),new THREE.MeshBasicMaterial({color:0xffffff}));m.position.set(x+dx,y,z);S.add(m)}}
+for(const x of[-22.5,22.5])for(let z=-52;z<=52;z+=13){box(.5,1,.5,0x6b3f1f,x,.5,z);[3,2.3,1.6,.9].forEach((w,i)=>box(w,.8,w,0x1f7a3a,x,1.3+i*.75,z));box(.5,.5,.5,0xffd21f,x,4.4,z);[0xff3b3b,0x3bd1ff,0xffd21f].forEach((c,i)=>box(.3,.3,.3,c,x+(i-1)*.9,1.7+i*.6,z+1.4-i*.3))}
+// PRÊMIOS: [número do brainrot, mutação 0-3, preço em presentes]
+const PREMIOS=[[0,1,15],[3,2,30],[11,3,60]],CADA=18e5,DURA=3e5;
+let natal=+localStorage.getItem('medicando-natal')||0,caindoP=[],tPresente=0,antesN=Date.now(),eraEvento=false;
+const guardaNatal=()=>localStorage.setItem('medicando-natal',natal),relogio=ms=>Math.floor(ms/6e4)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
+const modal=$('modal');let tela2='';
+function abreModal(t,html){tela2=t;if(modal._h!==html){modal._h=html;modal.innerHTML='<div>'+html+'<button data-m="x">Fechar</button></div>'}modal.style.display='flex'}
+function fechaModal(){tela2='';modal._h='';modal.style.display='none'}
+const lojaNatal=()=>abreModal('natal','<h3>🎁 Loja de presentes</h3><p>Você tem '+natal+' presentes</p>'+PREMIOS.map(([k,m,p],i)=>`<button data-m="p${i}">${TIPOS[k][0]} ${MUT[m][0]}<br>${p} 🎁</button>`).join(''));
+function festa(){const agora=Date.now(),dt=Math.min(.1,(agora-antesN)/1000);antesN=agora;const t=agoraSrv()%CADA,on=t<DURA;
+$('natal').textContent=on?'🎄 Acaba em '+relogio(DURA-t)+' • 🎁 '+natal:'🎄 Presentes em '+relogio(CADA-t)+' • 🎁 '+natal;
+$('blojan').style.display=on?'block':'none';if(on!==eraEvento){eraEvento=on;if(on){diz('🎅 Está caindo presente do céu!');som('alerta')}else if(tela2==='natal')fechaModal()}
+if(on&&(tPresente-=dt)<0&&caindoP.length<20){tPresente=1.5;const g=new THREE.Group(),c=[0xd8262e,0x1f9d2e,0x2b7fff][caindoP.length%3];box(.9,.9,.9,c,0,.45,0,g);box(.95,.95,.2,0xffd21f,0,.45,0,g);box(.2,.95,.95,0xffd21f,0,.45,0,g);
+g.position.set(Math.max(-20,Math.min(20,eu.position.x+Math.random()*24-12)),22,Math.max(-55,Math.min(55,eu.position.z+Math.random()*24-12)));S.add(g);caindoP.push(g)}
+caindoP=caindoP.filter(g=>{const p=g.position;p.y=Math.max(.1,p.y-7*dt);if(on&&Math.hypot(p.x-eu.position.x,p.z-eu.position.z)<1.7&&Math.abs(p.y-eu.position.y)<2){natal++;guardaNatal();som('coletar');S.remove(g);return false}if(!on)S.remove(g);return on});
+troca();requestAnimationFrame(festa)}
+// ===== TROCA =====
+let salaT=null,refT=null,trocas={},idT=null;
+const feitas=()=>JSON.parse(localStorage.getItem('medicando-trocas')||'[]');
+function troca(){if(!db||!user)return;
+if(salaT!==srv){if(refT)refT.off();salaT=srv;trocas={};idT=null;refT=null;if(tela2==='troca')fechaModal();if(srv!==null){refT=db.ref('servidores/s'+srv+'/trocas');refT.on('value',s=>{trocas=s.val()||{}})}}
+if(!refT)return;const eu_=user.uid;
+if(!idT)idT=Object.keys(trocas).find(k=>{const x=trocas[k];return(x.a===eu_||x.b===eu_)&&(x.st==='pedido'||x.st==='aberta')&&agoraSrv()-x.t<3e5})||null;
+const x=idT&&trocas[idT];if(!x)return;const souA=x.a===eu_,meu=(souA?x.oa:x.ob)||[],dele=(souA?x.ob:x.oa)||[],ref=refT.child(idT),slots=bases[0].slots;
+const confere=()=>meu.every(([i,k,m])=>slots[i]&&!slots[i].userData.andando&&slots[i].userData.k===k&&(slots[i].userData.mt||0)===m);
+if(x.st==='cancelada'){idT=null;fechaModal();return diz('Troca cancelada')}
+if(x.st==='feita'){const id=idT;idT=null;fechaModal();if(feitas().includes(id)||!confere())return;localStorage.setItem('medicando-trocas',JSON.stringify(feitas().concat(id).slice(-50)));
+for(const[i]of meu){S.remove(slots[i]);slots[i]=null;rotulos[i].visible=false}
+for(const[,k,m,med]of dele){const n=gosma(k,m);if(med>1){n.userData.med=med;selo(n)}guardar(bases[0],n);desc.add(k)}som('vender');salva();return diz('🤝 Troca feita!')}
+const outro=limpo(souA?x.bn:x.an);
+if(x.st==='pedido')return abreModal('troca',souA?'<p>Esperando '+outro+' aceitar...</p>':'<h3>'+outro+' quer trocar</h3><button data-m="sim">✅ Aceitar</button>');
+if(!confere()){ref.update({st:'cancelada'});return}
+const nome=([,k,m])=>TIPOS[k][0]+(m?' '+MUT[m][0]:''),pr=souA?x.ra:x.rb,dp=souA?x.rb:x.ra;
+if(x.ra&&x.rb&&souA&&agoraSrv()>x.fim)ref.transaction(v=>{if(v&&v.st==='aberta'&&v.ra&&v.rb)v.st='feita';return v});
+abreModal('troca','<h3>Troca com '+outro+'</h3><p><b>Ele oferece '+(dp?'✅':'')+'</b><br>'+(dele.map(nome).join(', ')||'nada')+'</p><p><b>Sua oferta (toque para pôr ou tirar)</b></p>'+slots.map((m,i)=>m&&!m.userData.andando?`<button data-m="o${i}" class="${meu.some(q=>q[0]===i)?'on':''}">${nome([i,m.userData.k,m.userData.mt||0])}</button>`:'').join('')+
+'<button data-m="ok" class="ok">'+(x.ra&&x.rb?'Trocando em '+Math.max(0,Math.ceil((x.fim-agoraSrv())/1000))+'s':pr?'Esperando o outro...':'✔️ Pronto')+'</button>')}
+$('btroca').onclick=()=>{if(!user||srv===null)return diz('Entre em um servidor para trocar');abreModal('lista','<h3>🤝 Trocar com</h3>'+(Object.entries(outros).map(([id,o])=>`<button data-m="q${limpo(id)}">${limpo(o.v.n)}</button>`).join('')||'<p>Ninguém no servidor</p>'))};
+$('blojan').onclick=lojaNatal;
+modal.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const a=b.dataset.m,n=+a.slice(1),x=idT&&trocas[idT];
+if(a==='x'){if(x&&tela2==='troca'){refT.child(idT).update({st:'cancelada'});idT=null}return fechaModal()}
+if(tela2==='natal'){const[k,m,p]=PREMIOS[n];if(natal<p)return diz('Faltam '+(p-natal)+' presentes');if(vaga(bases[0])<0)return diz('Sua base está cheia');natal-=p;guardaNatal();guardar(bases[0],gosma(k,m));desc.add(k);salva();diz('🎁 Você ganhou '+TIPOS[k][0]+'!');return lojaNatal()}
+if(a[0]==='q'){const id=a.slice(1),o=outros[id];if(!o||!refT)return;const r=refT.push();idT=r.key;const v={a:user.uid,b:id,an:limpo(nomeJogador())||'Jogador',bn:o.v.n,st:'pedido',t:agoraSrv()};trocas[idT]=v;tela2='troca';r.onDisconnect().remove();r.set(v).catch(()=>{idT=null;fechaModal();diz('Publique as novas regras do Firebase')});return}
+if(!x)return;const ref=refT.child(idT),souA=x.a===user.uid;
+if(a==='sim')return ref.update({st:'aberta'});
+if(a[0]==='o'){const l=((souA?x.oa:x.ob)||[]).slice(),j=l.findIndex(q=>q[0]===n),u=bases[0].slots[n].userData;if(j>=0)l.splice(j,1);else if(l.length<6)l.push([n,u.k,u.mt||0,u.med||1]);return ref.update({[souA?'oa':'ob']:l,ra:false,rb:false})}
+if(a==='ok'){const meu=(souA?x.oa:x.ob)||[],dele=(souA?x.ob:x.oa)||[];if(bases[0].slots.filter(s=>!s).length+meu.length<dele.length)return diz('Falta espaço na sua base');ref.transaction(v=>{if(v){v[souA?'ra':'rb']=true;if(v.ra&&v.rb)v.fim=agoraSrv()+5000}return v})}};
+requestAnimationFrame(festa);
 </script></body></html>
