@@ -476,7 +476,7 @@ function placa(ls,x,y,z,w,h,ry=Math.PI/2){const c=document.createElement('canvas
 const H=4.5,CAP=[10,18,21];
 const W=6.8;
 const andarDe=i=>i<10?0:i<18?1:2,PAREDE=0xa3a7ae,PISO=0xc9ccd2,ESCURO=0x55585f,TAPETE=0xb3241f;
-function vaga2(b,i){const a=andarDe(i),k=i-[0,10,18][a],fx=b.x<0?-1:1,lado=a===0?(k%2?1:-1):a===1?(k<5?-1:1):-1,col=a===0?Math.floor(k/2):a===1?k%5:k,x=b.x+fx*(-3.7+col*1.65);return{x,y:a*H,z:b.z+lado*4.7,px:x,pz:b.z+lado*2.7}}
+function vaga2(b,i){const a=andarDe(i),k=i-[0,10,18][a],fx=b.x<0?-1:1,lado=a===0?(k%2?1:-1):a===1?(k<5?-1:1):-1,col=a===0?Math.floor(k/2):a===1?k%5:k,x=b.x+fx*(-4+col*1.5);return{x,y:a*H,z:b.z+lado*4.7,px:x,pz:b.z+lado*2.7}}
 // parede só aparece por dentro: de fora a câmera enxerga através dela
 function parede(w,ht,x,y,z,ry,p){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,ht),new THREE.MeshLambertMaterial({color:PAREDE}));m.position.set(x,y,z);m.rotation.y=ry;p.add(m);return m}
 function sala(b,y,p){const fx=b.x<0?-1:1,{x,z}=b,l=[],cima=y>0,P=(w,a,d,X,Y,Z)=>l.push(box(w,a,d,PAREDE,X,Y,Z,p));
@@ -498,7 +498,7 @@ b.sinal=placaBase(i?'BASE VAZIA':'SUA BASE',frente-fx*.35,4.9,z,-fx*Math.PI/2);
 for(let k=0;k<8;k++)pedestal(vaga2(b,k),S);
 b.pecas=paredes;if(i)b.teto=teto(b,0,S);
 return b});
-function passa(ax,az,nx,nz){return bases.every(b=>{const den=(x,z)=>Math.abs(x-b.x)<5.3&&Math.abs(z-b.z)<W+.3,a=den(ax,az);if(a===den(nx,nz))return true;
+function passa(ax,az,nx,nz){return true;return bases.every(b=>{const den=(x,z)=>Math.abs(x-b.x)<5.3&&Math.abs(z-b.z)<W+.3,a=den(ax,az);if(a===den(nx,nz))return true;
 return Math.abs(az-b.z)<W-.3&&Math.abs(nz-b.z)<W-.3&&((a?nx:ax)-b.x)*(b.x<0?-1:1)<0})}
 function vaga(b){return b.slots.indexOf(null)}
 function guardar(b,m){if(vaga(b)<0){S.remove(m);espera.push([b,m]);return}const i=vaga(b),v=vaga2(b,i);b.slots[i]=m;m.userData.andando=false;m.visible=true;m.userData.t.visible=true;m.position.set(v.x,v.y+.26,v.z);m.rotation.y=Math.atan2(0,b.z-v.z);S.add(m)}
@@ -548,13 +548,13 @@ function escreve(s,t){if(s.userData.t===t)return;s.userData.t=t;const c=s.materi
 
 // andares da sua base e elevador
 const meuB=bases[0],EX=meuB.x-4.2,EZ=meuB.z,andares=[];
-function escadaria(a,p,b=meuB){const fx=b.x<0?-1:1,lado=a?-1:1,X=b.x+fx*4.4,y=a*H,z0=b.z+lado*.8;
-for(let i=0;i<16;i++){const alt=H*(i+1)/16,z=z0+lado*(i+.5)*5/16;box(1,alt,5/16,PAREDE,X,y+alt/2,z,p);box(1.08,.08,.36,TAPETE,X,y+alt+.04,z,p)}
-box(1,.16,1,PISO,X,y+H-.08,z0+lado*5.5,p);
-for(let i=0;i<=4;i++)box(.1,1,.1,0xffd21f,X-fx*.56,y+H*i/4+.5,z0+lado*i*1.25,p);
-const c=box(.14,.14,Math.hypot(5,H),0xffd21f,X-fx*.56,y+H/2+1.02,z0+lado*2.5,p);c.rotation.x=-lado*Math.atan2(H,5)}
+function escadaria(a,p,b=meuB){const fx=b.x<0?-1:1,lado=a?-1:1,X=b.x+fx*3.9,y=a*H,z0=b.z+lado*.8;
+for(let i=0;i<16;i++){const alt=H*(i+1)/16,z=z0+lado*(i+.5)*5/16;box(1.8,alt,5/16,PAREDE,X,y+alt/2,z,p);box(1.88,.08,.36,TAPETE,X,y+alt+.04,z,p)}
+box(1.8,.16,1,PISO,X,y+H-.08,z0+lado*5.5,p);
+for(let i=0;i<=4;i++)box(.1,1,.1,0xffd21f,X-fx*.96,y+H*i/4+.5,z0+lado*i*1.25,p);
+const c=box(.14,.14,Math.hypot(5,H),0xffd21f,X-fx*.96,y+H/2+1.02,z0+lado*2.5,p);c.rotation.x=-lado*Math.atan2(H,5)}
 // laje com o buraco da escada
-function laje(y,lado,p,b=meuB){const fx=b.x<0?-1:1,{x,z}=b;b.pecas.push(box(8.8,.25,2*W,PISO,x-fx*.6,y-.1,z,p),box(1.2,.25,W+.8,PISO,x+fx*4.4,y-.1,z-lado*(W-.8)/2,p),box(1.2,.25,1,PISO,x+fx*4.4,y-.1,z+lado*6.3,p))}
+function laje(y,lado,p,b=meuB){const fx=b.x<0?-1:1,{x,z}=b;b.pecas.push(box(8,.25,2*W,PISO,x-fx*1,y-.1,z,p),box(2,.25,W+.8,PISO,x+fx*4,y-.1,z-lado*(W-.8)/2,p),box(2,.25,1,PISO,x+fx*4,y-.1,z+lado*6.3,p))}
 function teto(b,y,p){return box(10.4,.3,2*W+.6,ESCURO,b.x,y+4.7,b.z,p)}
 let meuTeto=null;
 function novoAndar(a){const g=new THREE.Group(),y=a*H;S.add(g);andares[a]=g;
@@ -570,8 +570,25 @@ c.y=Math.min(c.y,naEscada?e.y+3.2:andar*H+3.7);return}
 const x=e.x,y=e.y+1.8,z=e.z,dx=c.x-x,dy=c.y-y,dz=c.z-z;
 for(let i=1;i<=30;i++){const t=i/30,q=naBase(x+dx*t,z+dz*t),alto=q&&(q===meuB?Math.max(0,andares.length-1):q.topo||0)*H+4.9;
 if(q&&y+dy*t<alto){const s=Math.max(.12,(i-1)/30);c.set(x+dx*s,y+dy*s,z+dz*s);return}}}
+let ux=null,uz=0;
+function fisica(){const P=eu.position,R=.5;if(ux===null||Math.hypot(P.x-ux,P.z-uz)>2){ux=P.x;uz=P.z;return}
+const dentro=(b,x,z)=>Math.abs(x-b.x)<5.3&&Math.abs(z-b.z)<W,b=bases.find(q=>dentro(q,ux,uz));
+if(b){const fx=b.x<0?-1:1,andar=Math.floor((P.y+.3)/H),meio=b===meuB&&naEscada&&Math.abs(P.y/H-Math.round(P.y/H))>.06;
+let w=Math.max(-(W-.15-R),Math.min(W-.15-R,P.z-b.z)),d=Math.min(4.85-R,(P.x-b.x)*fx);
+if(andar>0||meio)d=Math.max(-(4.8-R),d);
+if(meio)d=Math.max(3.3,Math.min(4.5,d));
+P.x=b.x+d*fx;P.z=b.z+w;
+// não atravessa a lateral da escada
+const topo=b===meuB?maxAndar():b.topo||0,a=w>0?0:1;
+if(!meio&&a<topo&&(andar===a||andar===a+1)&&d>2.75&&Math.abs(w)>.8&&Math.abs(w)<5.8){const alvo=(a+(Math.abs(w)-.8)/5)*H;
+if(b!==meuB||Math.abs(alvo-P.y)>=1.2||d<=3){const od=(ux-b.x)*fx;if(od<=2.75)P.x=b.x+2.75*fx;else P.z=uz}}}
+else for(const q of bases){const fx=q.x<0?-1:1,X=5.3+R,Z=W+.15+R;
+if(Math.abs(P.x-q.x)>=X||Math.abs(P.z-q.z)>=Z)continue;
+if((ux-q.x)*fx<=-4.8&&Math.abs(P.z-q.z)<W-.15-R)continue;
+if(Math.abs(ux-q.x)>=X-.01)P.x=q.x+Math.sign(ux-q.x)*X;else if(Math.abs(uz-q.z)>=Z-.01)P.z=q.z+Math.sign(uz-q.z)*Z;else P.z=q.z+Math.sign(P.z-q.z||1)*Z}
+ux=P.x;uz=P.z}
 function escada(){const P=eu.position,d=(P.x-meuB.x)*(meuB.x<0?-1:1),w=P.z-meuB.z;
-if(d>3.8&&d<5.1&&Math.abs(w)>.8&&Math.abs(w)<W){const a=w>0?0:1,y=(a+Math.min(1,(Math.abs(w)-.8)/5))*H;if(a<maxAndar()&&Math.abs(y-P.y)<1.2){P.y=y;naEscada=true}}
+if(d>3&&d<4.9&&Math.abs(w)>.8&&Math.abs(w)<W){const a=w>0?0:1,y=(a+Math.min(1,(Math.abs(w)-.8)/5))*H;if(a<maxAndar()&&Math.abs(y-P.y)<1.2){P.y=y;naEscada=true}}
 else if(naEscada){P.y=Math.round(P.y/H)*H;naEscada=false}}
 // passagem para a sala
 box(2.4,.08,2.4,0x080a0c,PX,.06,PZ);for(const d of[-1.2,1.2]){neon(2.55,.1,.15,PX,.1,PZ+d);neon(.15,.1,2.4,PX+d,.1,PZ)}
@@ -605,7 +622,7 @@ let cfg={pele:0,voz:1,vol:1,cam:1};try{Object.assign(cfg,JSON.parse(localStorage
 function guardaCfg(){try{localStorage.setItem('medicando-cfg',JSON.stringify(cfg));localStorage.setItem('medicando-mudo',mudo?'1':'0')}catch(e){}}
 function pintaBase(b,i){if(!PELES[i])i=0;if(b.pele===i&&i!==3)return;b.pele=i;const s=PELES[i];
 for(const m of b.pecas){if(!m.isMesh)continue;const o=m.userData.orig??(m.userData.orig=m.material.color.getHex());
-if(o!==PAREDE)continue;if(i===3)m.material.color.setHSL((performance.now()/4000+(m.position.x+m.position.z)/30)%1,.85,.55);else m.material.color.setHex([PAREDE,0xf7c81e,0x2f8fff][i])}}
+if(o!==PAREDE)continue;if(i===3)m.material.color.setHSL(((performance.now()/22000+(m.position.x+m.position.z+m.position.y*2)/140)%1+1)%1,.5,.76);else m.material.color.setHex([PAREDE,0xf7c81e,0x2f8fff][i])}}
 bases.forEach(b=>pintaBase(b,0));
 const FALAS=['pt-BR',1];
 function fala(k){comprou=true;if(mudo||!cfg.voz||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(TIPOS[k][0]);u.lang=FALAS[0];u.pitch=[.6,.5,1.1,1.6,1.8,.4,1.3,.7,1.5][k]??1;u.rate=1.05;u.volume=Math.min(1,.5*cfg.vol);speechSynthesis.cancel();speechSynthesis.speak(u)}
@@ -1031,7 +1048,7 @@ if(d>.1){const v=(carga?6:9)*(usaMola?1.7:1)*(passes.tenis?1.4:1)*(agua?.55:1)*d
 const P=eu.position,naPorta=Math.abs(P.x-PX)<1.1&&Math.abs(P.z-PZ)<1.1;
 if(!naPorta)noPortal=false;else if(!noPortal){noPortal=true;if(carga&&carga.de!==bases[0])diz('Guarde o brinholt roubado antes de usar a passagem');else if(P.y<-5){P.y=0;yaw=Math.PI/2}else{P.y=Y;yaw=-Math.PI/2;diz('Sala de medicamento: chegue na máquina')}}
 if(P.y>1){P.x=Math.max(meuB.x-4.85,Math.min(meuB.x+4.85,P.x));P.z=Math.max(meuB.z-W+.35,Math.min(meuB.z+W-.35,P.z))}
-if(P.y>-5)escada();
+if(P.y>-5){fisica();escada()}
 if(P.y<-5){P.x=Math.max(-19,Math.min(-6.6,P.x));P.z=Math.max(7.6,Math.min(20.4,P.z));const ex=P.x+17,ez=P.z-14,r=Math.hypot(ex,ez);if(r<2.1&&r>0){P.x=-17+ex/r*2.1;P.z=14+ez/r*2.1}}
 if(tubo){tubo.rotation.y+=dt*2;if((tTubo-=dt)<0){S.remove(tubo);tubo=null}}
 const p2=P.y<-5?(Math.hypot(P.x+17,P.z-14)<3.5?MED:null):[LV,LI].find(l=>Math.hypot(P.x-l.x,P.z-l.z)<2.8)||null;if(p2!==perto){perto=p2;abre()}
