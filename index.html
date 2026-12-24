@@ -217,6 +217,12 @@ button{position:fixed;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;back
 #modal{display:none;position:fixed;inset:0;z-index:9;background:#000a;align-items:center;justify-content:center;color:#fff;text-align:center}
 #modal>div{width:min(420px,92vw);max-height:88vh;overflow-y:auto;touch-action:pan-y;background:#10151a;border:3px solid #6fd8ff;border-radius:16px;padding:10px}
 #modal button{position:static;margin:4px;padding:8px 12px;font-size:14px}#modal button.on{background:#1f9d2e;border-color:#8dff3a}
+#modal>div{width:min(640px,96vw);max-height:92vh;border-radius:20px;background:linear-gradient(#1b2740,#0d121c);box-shadow:0 0 24px #6fd8ff88}
+#modal h3{margin:2px 0 8px}#modal h4{margin:0 0 6px}.lados{display:flex;gap:8px}.lados section{flex:1;min-width:0;padding:6px;border-radius:14px;background:#0008;border:3px solid #ffffff22}.lados section.pronto{border-color:#8dff3a;background:#1f9d2e33}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.grade.escolha{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+#modal .carta,#modal .vaga{position:relative;box-sizing:border-box;margin:0;padding:2px;min-height:86px;min-width:0;border-radius:12px;background:#ffffff12;border:2px solid var(--c,#ffffff33);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;opacity:1;overflow:hidden}
+.carta img{width:100%;height:46px;object-fit:contain}.carta b{font-size:10px;line-height:1.1}.carta small{font-size:8px;opacity:.8;max-height:18px;overflow:hidden}.carta i{position:absolute;top:1px;right:4px;font-style:normal;color:#ff6b7d}
+#modal .mais{font-size:38px;color:#8dff3a;border:2px dashed #8dff3a}#modal .ok{background:#1f9d2e;border-color:#8dff3a;font-size:17px;padding:10px 30px}
 </style></head><body><div id="loja"></div>
 <div id="din" class="t"></div><div id="msg" class="t"></div>
 <div id="evento"></div><div id="evicos"></div><div id="tut"><div id="tutTxt"></div><button id="tutProx">Próximo ➜</button><button id="tutFim">Pular tutorial</button></div><div id="seta"></div><button id="som">⚙️</button><button id="visual">🎨</button><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="vender" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
@@ -843,6 +849,7 @@ if(!user)return '<h2>🔐 Entrar</h2><button data-adm="entrar">Entrar com Google
 let h=`<h2>${cargo?'👑 Painel de admin':'👤 Sua conta'}</h2>`;
 const sec=(t,c)=>`<section><h3>${t}</h3>${c}</section>`,bt=(acao,v,txt,cls='')=>`<button data-adm="${acao}" data-v="${v}" class="${cls}">${txt}</button>`;
 if(cargo){
+h+=sec('🎄 Evento de Natal',bt('natalon','','🎁 Começar agora (5 min)','ok')+bt('natalfim','','Parar o que eu comecei'));
 h+=sec('📢 Falar com todos','<input id="aR" maxlength="120" placeholder="E aí, pessoal, como vocês estão?">'+bt('recado','','Enviar para todos os servidores','ok'));
 h+=sec('🎉 Eventos','<div class="tres">'+[60,300,600].map(d=>bt('dur',d,d/60+' min',d===dur?'on':'')).join('')+'</div><div class="dois">'+EV.map((n,i)=>bt('ev',i,`<i>${n.split(' ')[0]}</i>${n.slice(n.indexOf(' ')+1)}`,ligado(i)?'card on':'card')).join('')+'</div>'+bt('todos','','🔥 ADMIN ABUSE','abuso')+bt('parar','','Parar todos','sec'));
 h+=sec('🐊 Spawnar na esteira','<select id="aK">'+TIPOS.map((t,k)=>`<option value="${k}">${t[0]} (${RAROS[k][0]})</option>`).join('')+'</select><select id="aT">'+MUT.slice(0,4).map((m,i)=>`<option value="${i}">${m[0]} (${m[1]}x)</option>`).join('')+'</select><p>Mutações de evento (pode marcar várias)</p>'+EVM.map((x,i)=>`<label style="display:block;text-align:left;padding:5px"><input type="checkbox" id="aE${i}" style="width:auto"> ${MUT[x][0]} (+${MUT[x][1]}x)</label>`).join('')+bt('spawn','','Spawnar','ok'));
@@ -857,6 +864,7 @@ if(a==='sair'){sai();srv=null;firebase.auth().signOut()}
 if(a==='dur'){dur=+v;abre()}
 if(a==='dardin'){const q=Math.floor(+val('pDin'));if(!(q>0&&q<=1e15))return diz('Digite um valor');dar('din',q)}
 if(a==='darpass')dar('pass',val('pPass'));
+if(a==='natalon'||a==='natalfim'){db.ref('jogo/natal').set(a==='natalon'?agoraSrv()+DURA:0).then(()=>diz(a==='natalon'?'Natal começou para todos!':'Evento do admin parado')).catch(()=>diz('Sem permissão'))}
 if(a==='recado'){const m=val('aR').slice(0,120);if(!m)return diz('Escreva o recado');const d={uid:user.uid,n:limpo(nomeJogador())||'Admin',f:minhaFoto(),m,t:firebase.database.ServerValue.TIMESTAMP};ok(db.ref('jogo/aviso').set(d).then(()=>{$('aR')&&($('aR').value='')}))}
 if(a==='ev'){const ref=db.ref('jogo/eventos/'+v);ok(ligado(+v)?ref.remove():ref.set(agoraSrv()+dur*1000))}
 if(a==='todos')ok(db.ref('jogo/eventos').set(EV.map(()=>agoraSrv()+dur*1000)));
@@ -1143,15 +1151,16 @@ const modal=$('modal');let tela2='';
 function abreModal(t,html){tela2=t;if(modal._h!==html){modal._h=html;modal.innerHTML='<div>'+html+'<button data-m="x">Fechar</button></div>'}modal.style.display='flex'}
 function fechaModal(){tela2='';modal._h='';modal.style.display='none'}
 const lojaNatal=()=>abreModal('natal','<h3>🎁 Loja de presentes</h3><p>Você tem '+natal+' presentes</p>'+PREMIOS.map(([k,m,p],i)=>`<button data-m="p${i}">${TIPOS[k][0]} ${MUT[m][0]}<br>${p} 🎁</button>`).join(''));
-function festa(){const agora=Date.now(),dt=Math.min(.1,(agora-antesN)/1000);antesN=agora;const t=agoraSrv()%CADA,on=t<DURA;
-$('natal').textContent=on?'🎄 Acaba em '+relogio(DURA-t)+' • 🎁 '+natal:'🎄 Presentes em '+relogio(CADA-t)+' • 🎁 '+natal;
+let natalFim=0,ouveNatal=false;
+function festa(){if(db&&!ouveNatal){ouveNatal=true;db.ref('jogo/natal').on('value',s=>{natalFim=+s.val()||0})}const agora=Date.now(),dt=Math.min(.1,(agora-antesN)/1000);antesN=agora;const t=agoraSrv()%CADA,extra=natalFim-agoraSrv(),on=extra>0||t<DURA;
+$('natal').textContent=on?'🎄 Acaba em '+relogio(Math.max(extra,DURA-t))+' • 🎁 '+natal:'🎄 Presentes em '+relogio(CADA-t)+' • 🎁 '+natal;
 $('blojan').style.display=on?'block':'none';if(on!==eraEvento){eraEvento=on;if(on){diz('🎅 Está caindo presente do céu!');som('alerta')}else if(tela2==='natal')fechaModal()}
 if(on&&(tPresente-=dt)<0&&caindoP.length<20){tPresente=1.5;const g=new THREE.Group(),c=[0xd8262e,0x1f9d2e,0x2b7fff][caindoP.length%3];box(.9,.9,.9,c,0,.45,0,g);box(.95,.95,.2,0xffd21f,0,.45,0,g);box(.2,.95,.95,0xffd21f,0,.45,0,g);
 g.position.set(Math.max(-20,Math.min(20,eu.position.x+Math.random()*24-12)),22,Math.max(-55,Math.min(55,eu.position.z+Math.random()*24-12)));S.add(g);caindoP.push(g)}
 caindoP=caindoP.filter(g=>{const p=g.position;p.y=Math.max(.1,p.y-7*dt);if(on&&Math.hypot(p.x-eu.position.x,p.z-eu.position.z)<1.7&&Math.abs(p.y-eu.position.y)<2){natal++;guardaNatal();som('coletar');S.remove(g);return false}if(!on)S.remove(g);return on});
 troca();requestAnimationFrame(festa)}
 // ===== TROCA =====
-let salaT=null,refT=null,trocas={},idT=null;
+let escolhendo=false,salaT=null,refT=null,trocas={},idT=null;
 const feitas=()=>JSON.parse(localStorage.getItem('medicando-trocas')||'[]');
 function troca(){if(!db||!user)return;
 if(salaT!==srv){if(refT)refT.off();salaT=srv;trocas={};idT=null;refT=null;if(tela2==='troca')fechaModal();if(srv!==null){refT=db.ref('servidores/s'+srv+'/trocas');refT.on('value',s=>{trocas=s.val()||{}})}}
@@ -1168,8 +1177,10 @@ if(x.st==='pedido')return abreModal('troca',souA?'<p>Esperando '+outro+' aceitar
 if(!confere()){ref.update({st:'cancelada'});return}
 const nome=([,k,m])=>TIPOS[k][0]+(m?' '+MUT[m][0]:''),pr=souA?x.ra:x.rb,dp=souA?x.rb:x.ra;
 if(x.ra&&x.rb&&souA&&agoraSrv()>x.fim)ref.transaction(v=>{if(v&&v.st==='aberta'&&v.ra&&v.rb)v.st='feita';return v});
-abreModal('troca','<h3>Troca com '+outro+'</h3><p><b>Ele oferece '+(dp?'✅':'')+'</b><br>'+(dele.map(nome).join(', ')||'nada')+'</p><p><b>Sua oferta (toque para pôr ou tirar)</b></p>'+slots.map((m,i)=>m&&!m.userData.andando?`<button data-m="o${i}" class="${meu.some(q=>q[0]===i)?'on':''}">${nome([i,m.userData.k,m.userData.mt||0])}</button>`:'').join('')+
-'<button data-m="ok" class="ok">'+(x.ra&&x.rb?'Trocando em '+Math.max(0,Math.ceil((x.fim-agoraSrv())/1000))+'s':pr?'Esperando o outro...':'✔️ Pronto')+'</button>')}
+const carta=(k,m,attr='',extra='')=>`<button ${attr} class="carta" style="--c:${MUT[m][2]||'#6fd8ff'}"><img alt="" src="${foto(k,m)}"><b>${TIPOS[k][0]}</b><small>${m?MUT[m][0]:'Normal'}</small>${extra}</button>`;
+if(escolhendo)return abreModal('troca','<h3>Escolha um brainrot</h3><div class="grade escolha">'+(slots.map((m,i)=>m&&!m.userData.andando&&!meu.some(q=>q[0]===i)?carta(m.userData.k,m.userData.mt||0,`data-m="o${i}"`):'').join('')||'<p>Você não tem mais brainrots para oferecer.</p>')+'</div><button data-m="volta">⬅ Voltar</button>');
+const lado=(nome,lista,minha,pronto)=>`<section class="${pronto?'pronto':''}"><h4>${nome} ${pronto?'✅':'⏳'}</h4><div class="grade">`+[0,1,2,3,4,5].map(i=>{const q=lista[i];return q?carta(q[1],q[2],minha?`data-m="o${q[0]}"`:'disabled',minha?'<i>✕</i>':''):minha&&i===lista.length?'<button data-m="mais" class="vaga mais">+</button>':'<span class="vaga"></span>'}).join('')+'</div></section>';
+abreModal('troca','<h3>🤝 Troca</h3><div class="lados">'+lado('Você',meu,true,pr)+lado(outro,dele,false,dp)+'</div><button data-m="ok" class="ok">'+(x.ra&&x.rb?'Trocando em '+Math.max(0,Math.ceil((x.fim-agoraSrv())/1000))+'s':pr?'Esperando '+outro+'...':'✔️ Pronto')+'</button>')}
 $('btroca').onclick=()=>{if(!user||srv===null)return diz('Entre em um servidor para trocar');abreModal('lista','<h3>🤝 Trocar com</h3>'+(Object.entries(outros).map(([id,o])=>`<button data-m="q${limpo(id)}">${limpo(o.v.n)}</button>`).join('')||'<p>Ninguém no servidor</p>'))};
 $('blojan').onclick=lojaNatal;
 modal.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const a=b.dataset.m,n=+a.slice(1),x=idT&&trocas[idT];
@@ -1178,7 +1189,8 @@ if(tela2==='natal'){const[k,m,p]=PREMIOS[n];if(natal<p)return diz('Faltam '+(p-n
 if(a[0]==='q'){const id=a.slice(1),o=outros[id];if(!o||!refT)return;const r=refT.push();idT=r.key;const v={a:user.uid,b:id,an:limpo(nomeJogador())||'Jogador',bn:o.v.n,st:'pedido',t:agoraSrv()};trocas[idT]=v;tela2='troca';r.onDisconnect().remove();r.set(v).catch(()=>{idT=null;fechaModal();diz('Publique as novas regras do Firebase')});return}
 if(!x)return;const ref=refT.child(idT),souA=x.a===user.uid;
 if(a==='sim')return ref.update({st:'aberta'});
-if(a[0]==='o'){const l=((souA?x.oa:x.ob)||[]).slice(),j=l.findIndex(q=>q[0]===n),u=bases[0].slots[n].userData;if(j>=0)l.splice(j,1);else if(l.length<6)l.push([n,u.k,u.mt||0,u.med||1]);return ref.update({[souA?'oa':'ob']:l,ra:false,rb:false})}
+if(a==='mais'){escolhendo=true;return}if(a==='volta'){escolhendo=false;return}
+if(a[0]==='o'&&a!=='ok'){if(!bases[0].slots[n])return;escolhendo=false;const l=((souA?x.oa:x.ob)||[]).slice(),j=l.findIndex(q=>q[0]===n),u=bases[0].slots[n].userData;if(j>=0)l.splice(j,1);else if(l.length<6)l.push([n,u.k,u.mt||0,u.med||1]);return ref.update({[souA?'oa':'ob']:l,ra:false,rb:false})}
 if(a==='ok'){const meu=(souA?x.oa:x.ob)||[],dele=(souA?x.ob:x.oa)||[];if(bases[0].slots.filter(s=>!s).length+meu.length<dele.length)return diz('Falta espaço na sua base');ref.transaction(v=>{if(v){v[souA?'ra':'rb']=true;if(v.ra&&v.rb)v.fim=agoraSrv()+5000}return v})}};
 requestAnimationFrame(festa);
 </script></body></html>
