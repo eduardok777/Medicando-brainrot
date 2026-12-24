@@ -179,6 +179,17 @@ button{position:fixed;font:700 17px Fredoka,system-ui,sans-serif;color:#fff;back
 #loja.cfg .peles button{width:auto;margin:0;padding:8px 0;border:2px solid transparent;border-radius:16px;background:#0005;text-align:center;font-size:12px}
 #loja.cfg .peles b{float:none;position:static;display:grid;place-items:center;width:42px;height:42px;margin:0 auto 4px;border-radius:50%;border:3px solid #fff8;font-size:18px}
 #loja.cfg .peles button.on{border-color:#8dff3a;background:#1f9d2e55;box-shadow:0 0 12px #8dff3a88}
+#loja.cfg{animation:entra .3s cubic-bezier(.2,1.6,.4,1);background:radial-gradient(circle at 20% 0,#5a2fd0,#141033 70%);border-color:#ffd21f;box-shadow:0 0 0 4px #7b3cff,0 0 34px #b04affaa}
+@keyframes entra{from{scale:.7;opacity:0}}
+#loja.cfg h2{background:linear-gradient(100deg,#ff4fa0,#7b3cff,#1fc0ff,#ff4fa0);background-size:300% 100%;animation:cores 5s linear infinite;border-bottom:4px solid #ffd21f}
+@keyframes cores{to{background-position:300% 0}}
+#loja.cfg .gira{display:inline-block;animation:gira 4s linear infinite}
+@keyframes gira{to{rotate:360deg}}
+#loja.cfg h2 em{font-size:12px;font-style:normal;opacity:.8}
+#loja.cfg section{border:2px solid #9d6bff;background:linear-gradient(#ffffff1f,#ffffff08);box-shadow:0 5px 0 #0005}
+#loja.cfg h3{color:#ffd21f;text-shadow:0 2px 0 #000}
+#loja.cfg h3 i{background:linear-gradient(135deg,#ff4fa0,#7b3cff);border:2px solid #fff}
+#loja.cfg button:active{scale:.93}
 </style></head><body><div id="loja"></div>
 <div id="din" class="t"></div><div id="msg" class="t"></div>
 <div id="evento"></div><div id="evicos"></div><div id="tut"><div id="tutTxt"></div><button id="tutProx">Próximo ➜</button><button id="tutFim">Pular tutorial</button></div><div id="seta"></div><button id="som">⚙️</button><button id="visual">🎨</button><div id="menu"><button id="bloja">🛒<small>Loja</small></button><button id="ren">🔄<small>Renascer</small></button><button id="bev">🔐<small>Entrar</small></button><button id="bind">📘<small>Índice</small></button></div><button id="comprar" class="acao"></button><button id="sobe" class="acao">Subir andar</button><button id="desce" class="acao">Descer andar</button><button id="pegar" class="acao"></button><button id="aplicar" class="acao"></button><div id="inv"></div><button id="taco">Taco</button>
@@ -529,7 +540,7 @@ function telaCfg(){
 const seg=(q,l)=>'<div class="seg">'+l.map(([v,t,on])=>`<button data-a="g_${q}_${v}" class="${on?'on':''}">${t}</button>`).join('')+'</div>';
 const card=(ic,t,c)=>`<section><h3><i>${ic}</i>${t}</h3>${c}</section>`;
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
-return '<h2>⚙️ Configurações</h2><div class="atalhos">'+(user?'<button data-a="n_1"><i>✏️</i>Apelido</button>':'')+'<button data-a="w_1"><i>❓</i>Tutorial</button></div>'
+return '<h2><span class="gira">⚙️</span> Configurações <em>v29</em></h2><div class="atalhos">'+(user?'<button data-a="n_1"><i>✏️</i>Apelido</button>':'')+'<button data-a="w_1"><i>❓</i>Tutorial</button></div>'
 +card('🏠','Pele da base','<div class="peles">'+PELES.map((s,i)=>`<button data-a="g_pele_${i}" class="${minhaPele()===i?'on':''}"><b style="background:${i===3?'conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)':`linear-gradient(135deg,${hex(s[1])} 55%,${hex(s[2])})`}">${liberada(i)?'':'🔒'}</b>${s[0]}</button>`).join('')+'</div><small>Complete o índice Ouro, Diamante ou Rainbow para liberar.</small>')
 +card('🔊','Som',seg('mudo',[[0,'Ligado',!mudo],[1,'Mudo',mudo]])+'<p>Falar o nome do brain rot</p>'+seg('voz',[[1,'Sim',cfg.voz],[0,'Não',!cfg.voz]])+'<p>Volume</p>'+seg('vol',[[.5,'🔈 Baixo',cfg.vol===.5],[1,'🔉 Médio',cfg.vol===1],[2,'🔊 Alto',cfg.vol===2]]))
 +card('🎥','Câmera',seg('cam',[[.6,'🐢 Lenta',cfg.cam===.6],[1,'🚶 Normal',cfg.cam===1],[1.5,'🚀 Rápida',cfg.cam===1.5]]))}
