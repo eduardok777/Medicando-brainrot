@@ -545,7 +545,7 @@ function telaCfg(){
 const seg=(q,l)=>'<div class="seg">'+l.map(([v,t,on])=>`<button data-a="g_${q}_${v}" class="${on?'on':''}">${t}</button>`).join('')+'</div>';
 const card=(ic,t,c)=>`<section><h3><i>${ic}</i>${t}</h3>${c}</section>`;
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
-return '<h2><span class="gira">⚙️</span> Configurações <em>v30</em></h2><div class="atalhos">'+(user?'<button data-a="n_1"><i>✏️</i>Apelido</button>':'')+'<button data-a="w_1"><i>❓</i>Tutorial</button></div>'
+return '<h2><span class="gira">⚙️</span> Configurações <em>v31</em></h2><div class="atalhos">'+(user?'<button data-a="n_1"><i>✏️</i>Apelido</button>':'')+'<button data-a="w_1"><i>❓</i>Tutorial</button></div>'
 +card('🏠','Pele da base','<div class="peles">'+PELES.map((s,i)=>`<button data-a="g_pele_${i}" class="${minhaPele()===i?'on':''}"><b style="background:${i===3?'conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)':`linear-gradient(135deg,${hex(s[1])} 55%,${hex(s[2])})`}">${liberada(i)?'':'🔒'}</b>${s[0]}</button>`).join('')+'</div><small>Complete o índice Ouro, Diamante ou Rainbow para liberar.</small>')
 +card('🔊','Som',`<div class="vol"><span>🔈</span><input id="volume" type="range" min="0" max="2" step="0.05" value="${cfg.vol}"><span>🔊</span></div><p id="volNum">${Math.round(cfg.vol*50)}%</p>`)
 +card('🎥','Câmera',seg('cam',[[.6,'🐢 Lenta',cfg.cam===.6],[1,'🚶 Médio',cfg.cam===1],[1.5,'🚀 Rápida',cfg.cam===1.5]]))}
@@ -665,6 +665,7 @@ const UP=[['👟 Tênis turbo','Ande mais rápido','R$ 4,90'],['🧲 Coletor aut
 let abaInd=0;
 function telaMenu(){let h='<button class="x" data-a="x">Fechar</button>';
 if(menu==='l'){h+='<h2>🛒 Loja</h2>';UP.forEach(([n,d,pr],i)=>h+=`<button data-a="u${i}"><b>Em breve</b>${n}<small>${d}</small></button>`);h+='<p>Esses itens ainda não estão à venda.</p>'}
+else if(menu==='r'&&renasc>=MAXREN){h+=`<h2>🔄 RENASCIMENTO MÁXIMO</h2><p>Você chegou aos <b>21 slots</b>.</p><p>Dinheiro: <b>x${bonus().toLocaleString('pt-BR')}</b></p>`}
 else if(menu==='r'){const f=Math.min(100,Math.floor(grana/custo()*100)),s=n=>Math.min(8+n,21);h+=`<h2>🔄 Renascimento ${renasc+1}</h2><p>Dinheiro: x${bonus().toLocaleString('pt-BR')} → <b>x${(bonus()+.5).toLocaleString('pt-BR')}</b></p><p>Slots: ${s(renasc)} → <b>${s(renasc+1)}</b></p><p>Precisa de $${custo().toLocaleString('pt-BR')}</p><div style="height:14px;background:#232b33;border-radius:8px"><div style="height:100%;width:${f}%;background:#8dff3a;border-radius:8px"></div></div><p>Você perde só o dinheiro. Os brinholts e os remédios continuam.</p><button data-a="r">Renascer agora</button>`}
 else if(menu==='a')h+=telaAdmin();
 else if(menu==='s')h+=telaCfg();
@@ -707,8 +708,8 @@ if(a[0]==='m'){const[s,j]=a.slice(1).split('_').map(Number),m=meu.slots[s];if(m&
 if(a[0]==='v'){const m=meu.slots[i];if(m&&!m.userData.andando){grana+=Math.floor(m.userData.saldo||0)+Math.round(venda(m.userData.k)*MUT[m.userData.mt||0][1]*(m.userData.med||1));S.remove(m);meu.slots[i]=null;diz('Vendido!');som('vender')}}
 if(a[0]==='c'){if(estoque(i)<1)diz('Esgotado! Espere repor');else if(grana<MEDS[i][3])diz('Dinheiro insuficiente');else{grana-=MEDS[i][3];tem[i]++;baixaEstoque(i);som('comprar')}}
 abre()};
-const custo=()=>10000*(renasc+1)**2,bonus=()=>1+renasc*.5;
-const renascer=()=>{if(grana<custo())return diz('Junte $'+custo()+' para renascer');if(carga)return diz('Guarde a gosma primeiro');
+const MAXREN=13,custo=()=>10000*(renasc+1)**2,bonus=()=>1+renasc*.5;
+const renascer=()=>{if(renasc>=MAXREN)return diz('Renascimento máximo!');if(grana<custo())return diz('Junte $'+custo()+' para renascer');if(carga)return diz('Guarde a gosma primeiro');
 renasc++;grana=100;bases[0].slots.forEach(m=>{if(m)m.userData.saldo=0});for(const e of espera)e[1].userData.saldo=0;if(capsula)capsula.userData.saldo=0;while(bases[0].slots.length<Math.min(8+renasc,21))bases[0].slots.push(null);if(8+renasc<=21)novaVaga(7+renasc);if(eu.position.y>1)eu.position.y=0;diz('Renasceu! x'+bonus()+' de dinheiro e '+bases[0].slots.length+' slots');som('renascer');salva()};
 
 
@@ -829,7 +830,7 @@ const CHAVE='medicando-save-v1';let podeSalvar=true;
 function salva(){if(!podeSalvar)return;const meu=bases[0],l=[...meu.slots,capsula,carga&&carga.de===meu?carga.m:null,...bots.map(o=>o.carga&&o.carga.de===meu?o.carga.m:null),...espera.filter(e=>e[0]===meu).map(e=>e[1])].filter(Boolean);
 const t={...pend};MEDS.forEach((m,i)=>t[m[0]]=tem[i]);
 try{localStorage.setItem(CHAVE,JSON.stringify({v:2,grana,renasc,tem:t,desc:[...desc],g:l.map(m=>[m.userData.k,m.userData.med||1,m.userData.saldo||0,m.userData.mt||0])}))}catch(e){}}
-try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s){if(s.v!==2){const PRECO=[50,200,800,3000,12000,50000];s.grana=(+s.grana||0)+(s.g||[]).reduce((t,[k])=>t+(PRECO[k]||0),0);s.g=[];s.desc=[]}grana=+s.grana||0;renasc=+s.renasc||0;pend=s.tem||{};tem=MEDS.map(m=>pend[m[0]]||0);(s.desc||[]).forEach(k=>desc.add(k));
+try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s){if(s.v!==2){const PRECO=[50,200,800,3000,12000,50000];s.grana=(+s.grana||0)+(s.g||[]).reduce((t,[k])=>t+(PRECO[k]||0),0);s.g=[];s.desc=[]}grana=+s.grana||0;renasc=Math.min(+s.renasc||0,MAXREN);pend=s.tem||{};tem=MEDS.map(m=>pend[m[0]]||0);(s.desc||[]).forEach(k=>desc.add(k));
 const n=Math.min(8+renasc,21);bases[0].slots=Array(n).fill(null);for(let i=8;i<n;i++)novaVaga(i);
 for(const[k,med,saldo,mt]of s.g||[]){if(!TIPOS[k])continue;const m=gosma(k,MUT[mt]?mt:0);m.userData.saldo=saldo;if(med>1){m.userData.med=med;selo(m)}
 if(vaga(bases[0])>=0)guardar(bases[0],m);else if(!capsula){capsula=m;m.position.set(-17,Y+.9,14);S.add(m)}else naMao(m)}
